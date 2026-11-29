@@ -35,11 +35,21 @@ html {
   // Custom font stack (see discussion in https://github.com/pydata/pydata-sphinx-theme/pull/2560)
   --pst-font-family-base-system:
     /* MacOS */
+    -apple-system, blinkmacsystemfont, /* Windows */ "Segoe UI Variable Text",
+    "Segoe UI", /* Linux (Roboto mainly for Android) */ "Inter", "Adwaita Sans",
+    "Noto Sans", "Roboto", "Liberation Sans",
+    /* system fallback to make sure we get at least sans-serif */ sans-serif,
+    /* Emoji and symbol fallback (must come after text fonts: emoji fonts contain space/digit glyphs) */
+    "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  --pst-font-family-display-system:
+    /* MacOS */
     -apple-system, BlinkMacSystemFont,
     /* Windows */
-    "Segoe UI Variable Text", "Segoe UI",
+    "Segoe UI Variable Display", "Segoe UI",
     /* Linux (Roboto mainly for Android) */
-    "Inter", "Adwaita Sans", "Noto Sans", "Roboto", "Liberation Sans",
+    "Inter Display", "Inter", "Adwaita Sans", "Noto Sans Display", "Noto Sans", "Roboto", "Liberation Sans",
     /* system fallback to make sure we get at least sans-serif */
     sans-serif,
     /* Emoji and symbol fallback (must come after text fonts: emoji fonts contain space/digit glyphs) */
@@ -49,9 +59,15 @@ html {
   --pst-font-family-monospace-system:
     ui-monospace, "Cascadia Code", "Source Code Pro", "Menlo", "Consolas",
     "DejaVu Sans Mono", monospace;
+
   --pst-font-family-base: var(--pst-font-family-base-system);
-  --pst-font-family-heading: var(--pst-font-family-base-system);
+  --pst-font-family-display: var(--pst-font-family-display-system);
   --pst-font-family-monospace: var(--pst-font-family-monospace-system);
+
+  /* --pst-font-family-heading: ...;
+   * Set --pst-font-family-heading to set the section heading font independently
+   * from the other places display font is used.
+   */
 }
 
 $line-height-body: 1.65;
