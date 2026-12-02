@@ -45,10 +45,12 @@
     border-radius: $focus-ring-radius;
   }
 
-  .navbar-brand:focus-visible { // Prevent overflow beyond the top of the viewport.
+  .navbar-brand:focus-visible {
+    // Prevent overflow beyond the top of the viewport.
     outline: 0;
+
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0 (-$focus-ring-width) (-$focus-ring-width);
       border: 3px solid var(--pst-color-accent);
@@ -208,7 +210,7 @@
   }
 
   .search-button-field {
-    padding:0.375em;
+    padding: 0.375em;
     margin-block: 0.3rem;
   }
 
