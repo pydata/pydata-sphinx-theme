@@ -202,6 +202,26 @@ def test_search_shortcut_handler_can_be_removed(
     _check_test_site(site_name, site_path, check_search_shortcut)
 
 
+@pytest.mark.parametrize("extra_js_files", [[], ["searchtools.js", "language_data.js"]])
+def test_disable_search_with_search_as_you_type(
+    sphinx_build_factory: Callable, page: Page, extra_js_files: list[str]
+) -> None:
+    """Disabled search must not raise JS errors, even if searchtools.js is loaded."""
+    confoverrides = {
+        "html_theme_options": {"disable_search": True, "search_as_you_type": True},
+        "html_js_files": extra_js_files,
+    }
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error.message))
+
+    page.goto((sphinx_build.outdir / "index.html").as_uri())
+    page.wait_for_load_state("load")
+
+    assert errors == []
+    assert page.locator("#pst-search-dialog").count() == 0
+
+
 def test_breadcrumbs_everywhere(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:

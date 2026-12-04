@@ -42,6 +42,8 @@
   {%- endif %}
   {% if pagename == 'search' %}
     {# Search tools are already loaded on search page. Don't load them twice. #}
+  {% elif theme_disable_search | tobool %}
+    {# The built-in search is disabled, so its search tools and index are not needed. #}
   {% else %}
     {# Load Sphinx's built-in search tools so that our custom inline search
        experience can work on any page. #}
