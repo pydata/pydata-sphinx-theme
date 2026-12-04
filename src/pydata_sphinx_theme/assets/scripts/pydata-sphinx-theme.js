@@ -323,7 +323,7 @@ var setupSearchButtons = () => {
  * The search is conducted by Sphinx's built-in search tools (searchtools.js).
  * Usually searchtools.js is only available on /search.html but
  * pydata-sphinx-theme (PST) has been modified to load searchtools.js on every
- * page. After the user types something into PST's search query textbox,
+ * page, unless the disable_search theme option is set. After the user types something into PST's search query textbox,
  * searchtools.js executes the search and populates the results into
  * the #search-results container. searchtools.js expects the results container
  * to have that exact ID.
@@ -337,13 +337,18 @@ var setupSearchAsYouType = () => {
     return;
   }
 
-  // Bail if the Search class is not available. Search-as-you-type is
-  // impossible without that class. layout.html should ensure that
-  // searchtools.js loads.
+  // Bail if the Search class is not available (e.g. disable_search is set, so
+  // layout.html does not load searchtools.js). Search-as-you-type is
+  // impossible without that class.
   //
   // Search class is defined in upstream Sphinx:
   // https://github.com/sphinx-doc/sphinx/blob/6678e357048ea1767daaad68e7e0569786f3b458/sphinx/themes/basic/static/searchtools.js#L181
-  if (!Search) {
+  if (typeof Search === "undefined") {
+    return;
+  }
+
+  // Bail if the search dialog is not rendered (disable_search theme option).
+  if (!document.getElementById("pst-search-dialog")) {
     return;
   }
 
