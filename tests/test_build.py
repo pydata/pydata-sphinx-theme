@@ -299,6 +299,35 @@ def test_logo_external_link(sphinx_build_factory) -> None:
     assert f'href="{test_url}"' in index_str
 
 
+@pytest.mark.parametrize(
+    "page,expected_href",
+    (
+        ["index.html", "extra.html"],
+        ["section1/index.html", "../extra.html"],
+    ),
+)
+def test_logo_link_additional_page(sphinx_build_factory, page, expected_href) -> None:
+    """Test that the logo can link to a page listed in html_additional_pages, #1647."""
+    confoverrides = {
+        "templates_path": ["_templates_additional_page"],
+        "html_additional_pages": {"extra": "extra.html"},
+        "html_theme_options": {"logo": {"link": "extra"}},
+    }
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    page_html = sphinx_build.html_tree(page)
+    assert page_html.select_one(".navbar-brand").attrs["href"] == expected_href
+
+
+def test_logo_link_internal_page(sphinx_build_factory) -> None:
+    """Test that the logo link is relative to the page for a source document."""
+    confoverrides = {"html_theme_options": {"logo": {"link": "page1"}}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    root_html = sphinx_build.html_tree("index.html")
+    assert root_html.select_one(".navbar-brand").attrs["href"] == "page1.html"
+    nested_html = sphinx_build.html_tree("section1/index.html")
+    assert nested_html.select_one(".navbar-brand").attrs["href"] == "../page1.html"
+
+
 def test_logo_external_image(sphinx_build_factory) -> None:
     """Test that the logo link is correct for external URLs."""
     # Test with a specified external logo image source
