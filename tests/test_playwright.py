@@ -74,6 +74,33 @@ def test_api_parameter_name_selection(
     assert page.evaluate("window.getSelection().toString()") == "value"
 
 
+def test_theme_dropdown_follows_system_color_scheme(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """Keep the dropdown and page theme in sync when the system theme changes."""
+    site_path = _build_test_site("colors", sphinx_build_factory)
+    page.emulate_media(color_scheme="light")
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    root = page.locator("html")
+    dropdown = page.locator(".dropdown-menu").filter(
+        has=page.locator('.theme-change-button[data-mode="auto"]')
+    ).first
+    dark_menu = re.compile(r"\bdropdown-menu-dark\b")
+
+    expect(root).to_have_attribute("data-mode", "auto")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="dark")
+    expect(root).to_have_attribute("data-theme", "dark")
+    expect(dropdown).to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="light")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+
 def test_version_switcher_highlighting(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
