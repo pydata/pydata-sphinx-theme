@@ -83,9 +83,11 @@ def test_theme_dropdown_follows_system_color_scheme(
     page.goto(urljoin(serve_directory(site_path), "index.html"))
 
     root = page.locator("html")
-    dropdown = page.locator(".dropdown-menu").filter(
-        has=page.locator('.theme-change-button[data-mode="auto"]')
-    ).first
+    dropdown = (
+        page.locator(".dropdown-menu")
+        .filter(has=page.locator('.theme-change-button[data-mode="auto"]'))
+        .first
+    )
     dark_menu = re.compile(r"\bdropdown-menu-dark\b")
 
     expect(root).to_have_attribute("data-mode", "auto")
