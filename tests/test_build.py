@@ -1582,3 +1582,30 @@ def test_sidebar_secondary_templates_all_empty(sphinx_build_factory) -> None:
     # Hence the secondary sidebar has all its templates empty and should be removed
     sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
     assert not sphinx_build.html_tree("page1.html").select("div.bd-sidebar-secondary")
+
+
+def test_tables_wrapped_in_scrollable_container(sphinx_build_factory) -> None:
+    """Tables get the bootstrap class and a scrollable wrapper, not docutils classes."""
+    sphinx_build = sphinx_build_factory("translator").build()
+    tables = sphinx_build.html_tree("index.html").select("main table")
+    assert len(tables) == 2
+
+    for table in tables:
+        assert "table" in table["class"]
+        assert "docutils" not in table["class"]
+        assert "align-default" not in table["class"]
+        assert "pst-scrollable-table-container" in table.parent["class"]
+
+    plain, aligned = tables
+    assert "table-right" not in plain["class"]
+    assert "style" not in plain.attrs
+    assert "table-right" in aligned["class"]
+    assert aligned["style"] == "width: 50%"
+
+
+def test_toctree_caption_has_aria_level(sphinx_build_factory) -> None:
+    """Captions are rendered with role="heading", so they need an aria-level."""
+    sphinx_build = sphinx_build_factory("translator").build()
+    caption = sphinx_build.html_tree("index.html").select_one("main p.caption")
+    assert caption["role"] == "heading"
+    assert caption["aria-level"] == "2"
