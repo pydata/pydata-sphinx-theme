@@ -4,15 +4,15 @@
     "url": "https://pydata-sphinx-theme.readthedocs.io/en/latest/"
   },
   {
-    "name": "0.25.0rc1",
-    "version": "v0.25.0rc1",
-    "url": "https://pydata-sphinx-theme.readthedocs.io/en/v0.25.0rc1/"
-  },
-  {
-    "name": "0.24.0 (stable)",
-    "version": "v0.24.0",
+    "name": "0.25.0 (stable)",
+    "version": "v0.25.0",
     "url": "https://pydata-sphinx-theme.readthedocs.io/en/stable/",
     "preferred": true
+  },
+  {
+    "name": "0.24.0",
+    "version": "v0.24.0",
+    "url": "https://pydata-sphinx-theme.readthedocs.io/en/v0.24.0/"
   },
   {
     "name": "0.23.0",
