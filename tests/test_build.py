@@ -1567,6 +1567,26 @@ def test_role_main_for_search_highlights(sphinx_build_factory):
     assert sphinx_build.html_tree("index.html").select_one('[role="main"]')
 
 
+@pytest.mark.parametrize("disable_search", [False, True])
+def test_disable_search_skips_search_scripts(sphinx_build_factory, disable_search):
+    """Search scripts and dialog are only rendered unless disable_search is set."""
+    confoverrides = {"html_theme_options": {"disable_search": disable_search}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    index = sphinx_build.html_tree("index.html")
+    scripts = {script["src"].split("?")[0] for script in index.select("script[src]")}
+    search_scripts = {
+        "_static/searchtools.js",
+        "_static/language_data.js",
+        "searchindex.js",
+    }
+    if disable_search:
+        assert search_scripts.isdisjoint(scripts)
+        assert not index.select("#pst-search-dialog")
+    else:
+        assert search_scripts <= scripts
+        assert index.select("#pst-search-dialog")
+
+
 def test_sidebar_secondary_templates_all_empty(sphinx_build_factory) -> None:
     """Test that the secondary sidebar is removed if all templates are empty."""
     confoverrides = {
