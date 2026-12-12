@@ -31,6 +31,10 @@
   // higher contrast link color.
   a {
     color: var(--pst-color-link-higher-contrast);
+
+    &:hover {
+      color: var(--pst-color-link-hover)
+    }
   }
 
   th,
