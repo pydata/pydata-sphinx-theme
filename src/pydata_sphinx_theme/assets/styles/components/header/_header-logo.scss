@@ -10,6 +10,7 @@
   width: auto;
   margin: 0;
   display: flex;
+  color: var(--pst-color-text-base);
 
   // Ensure that the logo stays the same length while other content shrinks
   flex-shrink: 0;
@@ -19,7 +20,6 @@
   // If there's no logo image, we use a p element w/ the site title
   p {
     font-family: var(--pst-font-family-display);
-    color: var(--pst-color-text-base);
     margin-bottom: 0;
   }
 
@@ -33,7 +33,5 @@
   &:hover,
   &:visited:hover {
     @include link-style-hover;
-
-    color: var(--pst-color-text-base);
   }
 }
