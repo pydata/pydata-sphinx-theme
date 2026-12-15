@@ -261,6 +261,10 @@ nav.bd-links {
     box-shadow: none;
     margin-right: $focus-ring-width; // prevent the right side focus ring from disappearing under the sidebar right edge
 
+    code {
+      color: inherit;
+    }
+
     &.reference.external {
       &::after {
         font: var(--fa-font-solid);
@@ -275,6 +279,10 @@ nav.bd-links {
     @include link-sidebar-current;
 
     background-color: transparent;
+
+    code {
+      color: var(--pst-color-link-higher-contrast);
+    }
   }
 
   // Title
