@@ -134,6 +134,13 @@
           &::before {
             border-top: 3px solid var(--pst-color-primary);
           }
+
+          &:hover {
+            color: var(--pst-color-secondary);
+            &::before {
+              border-color: var(--pst-color-secondary);
+            }
+          }
         }
       }
 
