@@ -44,7 +44,7 @@ $color-palette: (
       "100": #e0c7ff,
       "200": #d5b4fd,
       "300": #b780ff,
-      "400": #9c5ffd,
+      "400": oklch(0.67 0.2243 297.31),
       "500": #8045e5,
       "600": #6432bd,
       "700": #4b258f,
@@ -121,22 +121,22 @@ $foundation-muted-gray: #29313d;
 $foundation-dark-gray: #222832;
 $pst-semantic-colors: (
   "primary": (
-    "light": #{map-deep-get($color-palette, "teal", "500")},
-    "bg-light": #{map-deep-get($color-palette, "teal", "200")},
-    "dark": #{map-deep-get($color-palette, "teal", "400")},
-    "bg-dark": #{map-deep-get($color-palette, "teal", "800")},
+    "light": map-deep-get($color-palette, "teal", "500"),
+    "bg-light": map-deep-get($color-palette, "teal", "200"),
+    "dark": map-deep-get($color-palette, "teal", "400"),
+    "bg-dark": map-deep-get($color-palette, "teal", "800"),
   ),
   "secondary": (
-    "light": #{map-deep-get($color-palette, "violet", "500")},
-    "bg-light": #{map-deep-get($color-palette, "violet", "100")},
-    "dark": #{map-deep-get($color-palette, "violet", "400")},
-    "bg-dark": #{map-deep-get($color-palette, "violet", "800")},
+    "light": map-deep-get($color-palette, "violet", "500"),
+    "bg-light": map-deep-get($color-palette, "violet", "100"),
+    "dark": map-deep-get($color-palette, "violet", "400"),
+    "bg-dark": map-deep-get($color-palette, "violet", "800"),
   ),
   "accent": (
-    "light": #{map-deep-get($color-palette, "pink", "500")},
-    "bg-light": #{map-deep-get($color-palette, "pink", "200")},
-    "dark": #{map-deep-get($color-palette, "pink", "400")},
-    "bg-dark": #{map-deep-get($color-palette, "pink", "800")},
+    "light": map-deep-get($color-palette, "pink", "500"),
+    "bg-light": map-deep-get($color-palette, "pink", "200"),
+    "dark": map-deep-get($color-palette, "pink", "400"),
+    "bg-dark": map-deep-get($color-palette, "pink", "800"),
   ),
   "info": (
     "light": #276be9,

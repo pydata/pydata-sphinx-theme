@@ -51,9 +51,9 @@
 // See https://www.w3.org/TR/WCAG/#dfn-contrast-ratio
 @function luminance($target-color) {
   $rgb-col: (
-    "r": color.red($target-color),
-    "g": color.green($target-color),
-    "b": color.blue($target-color),
+    "r": color.channel($target-color, "red", $space: rgb),
+    "g": color.channel($target-color, "green", $space: rgb),
+    "b": color.channel($target-color, "blue", $space: rgb),
   );
 
   @each $channel, $value in $rgb-col {
