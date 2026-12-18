@@ -46,11 +46,12 @@ nav.page-toc {
 
       background-color: transparent;
 
-      &:not(:hover) code {
+      &:not(:hover, :active) code {
         color: var(--pst-color-link-higher-contrast);
       }
 
-      &:hover {
+      &:hover,
+      &:active {
         color: var(--pst-color-link-hover);
       }
     }
