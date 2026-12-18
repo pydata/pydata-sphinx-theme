@@ -26,10 +26,6 @@ nav.page-toc {
 .toc-entry {
   display: block;
 
-  a > code {
-    color: var(--pst-color-text-muted);
-  }
-
   a.nav-link {
     display: block;
     padding: $toc-item-padding-y 0;
@@ -40,13 +36,17 @@ nav.page-toc {
 
     @include link-sidebar;
 
+    code {
+      color: inherit;
+    }
+
     &.active,
     &[aria-current="true"] {
       @include link-sidebar-current;
 
       background-color: transparent;
 
-      code {
+      &:not(:hover) code {
         color: var(--pst-color-link-higher-contrast);
       }
 

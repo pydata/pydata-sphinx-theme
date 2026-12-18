@@ -280,7 +280,7 @@ nav.bd-links {
 
     background-color: transparent;
 
-    code {
+    &:not(:hover) code {
       color: var(--pst-color-link-higher-contrast);
     }
   }
