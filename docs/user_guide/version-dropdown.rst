@@ -176,19 +176,16 @@ of the locations in ``html_theme_options`` (e.g., ``navbar_end``,
       "navbar_start": ["navbar-logo", "version-switcher"]
    }
 
+To place the switcher at the top of the primary sidebar instead, keep the
+``switcher`` settings in ``html_theme_options``, omit ``version-switcher``
+from ``navbar_start``, and set ``html_sidebars`` in ``conf.py``.
 
-Alternatively, you could override one of the other templates to include the
-version switcher in a sidebar. For example, you could define
-``_templates/sidebar-nav-bs.html`` as:
+.. code:: python
 
-.. code:: jinja
+    html_sidebars = {"**": ["version-switcher", "sidebar-collapse", "sidebar-nav-bs"]}
 
-    {%- include 'version-switcher.html' -%}
-    {{ super() }}
-
-to insert a version switcher at the top of the primary sidebar, while still
-keeping the default navigation below it. See :doc:`layout` for more
-information.
+This keeps the default collapse button and section navigation below the
+switcher. See :doc:`layout` for more information.
 
 Style the switcher buttons
 --------------------------
