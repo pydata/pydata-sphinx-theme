@@ -11,17 +11,6 @@ import "../styles/pydata-sphinx-theme.scss";
 var prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 /**
- * set the the body theme to the one specified by the user browser
- *
- * @param {event} e
- */
-function autoTheme(e) {
-  document.documentElement.dataset.theme = prefersDark.matches
-    ? "dark"
-    : "light";
-}
-
-/**
  * Set the theme using the specified mode.
  * It can be one of ["auto", "dark", "light"]
  *
@@ -54,7 +43,7 @@ function setTheme(mode) {
   console.log(`[PST]: Changed to ${mode} mode using the ${theme} theme.`);
 
   // add a listener if set on auto
-  prefersDark.onchange = mode == "auto" ? autoTheme : "";
+  prefersDark.onchange = mode === "auto" ? () => setTheme("auto") : null;
 }
 
 /**
