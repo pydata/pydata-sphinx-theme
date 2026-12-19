@@ -299,7 +299,7 @@ aside.topic {
     color: var(--pst-color-on-surface) !important;
   }
 
-  a {
+  a:not(:hover, :active) {
     color: var(--pst-color-link-higher-contrast);
   }
 

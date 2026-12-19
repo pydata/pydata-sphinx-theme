@@ -24,7 +24,7 @@ div.versionremoved {
   }
 
   // fix color contrast failures (accessibility)
-  a {
+  a:not(:hover, :active) {
     color: var(--pst-color-link-higher-contrast);
   }
 }
