@@ -71,7 +71,8 @@
     @include media-breakpoint-up($breakpoint-sidebar-primary) {
       display: inherit;
       flex-grow: 1;
-      padding: 0 0 0 0.5rem;
+      padding: 0;
+      padding-inline-start: 0.5rem;
       flex-wrap: wrap;
     }
   }
@@ -95,7 +96,7 @@
   // A little smaller because this is displayed by default on mobile
   .navbar-header-items__start {
     flex-shrink: 0;
-    margin-right: auto;
+    margin-inline-end: auto;
     gap: 0.5rem;
   }
 
@@ -228,7 +229,7 @@
   }
 
   button.primary-toggle {
-    margin-right: 1rem;
+    margin-inline-end: 1rem;
 
     @include media-breakpoint-up($breakpoint-sidebar-primary) {
       display: none;
@@ -236,7 +237,7 @@
   }
 
   button.secondary-toggle {
-    margin-left: 1rem;
+    margin-inline-start: 1rem;
 
     @include media-breakpoint-up($breakpoint-sidebar-secondary) {
       display: none;
@@ -263,19 +264,19 @@
     font: var(--fa-font-solid);
     content: var(--pst-icon-external-link);
     font-size: 0.75em;
-    margin-left: 0.3em;
+    margin-inline-start: 0.3em;
   }
 }
 
 .bd-navbar-elements li.nav-item i {
   font-size: 0.7rem;
-  padding-left: 2px;
+  padding-inline-start: 2px;
   vertical-align: middle;
 }
 
 // THe elements next to the hamburger menu only show on narrow screens
 .navbar-persistent--mobile {
-  margin-left: auto;
+  margin-inline-start: auto;
 
   @include media-breakpoint-up($breakpoint-sidebar-primary) {
     display: none;

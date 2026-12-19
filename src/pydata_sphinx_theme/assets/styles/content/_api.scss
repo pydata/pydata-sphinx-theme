@@ -8,7 +8,7 @@
 table.field-list {
   border-collapse: separate;
   border-spacing: 10px;
-  margin-left: 1px;
+  margin-inline-start: 1px;
 
   th.field-name {
     padding: 1px 8px 1px 5px;
@@ -28,9 +28,9 @@ table.field-list {
 
     /* reduced space around parameter description */
     blockquote {
-      border-left: none;
+      border-inline-start: none;
       margin: 0 0 0.3em;
-      padding-left: 30px;
+      padding-inline-start: 30px;
     }
   }
 }
@@ -120,7 +120,7 @@ dl > dt > a:has(.viewcode-link) {
   // draws two focus rings: one around the empty anchor and one around the
   // floated-right element. To fix the glitch, we apply the float rule on the
   // parent rather than the child.
-  float: right;
+  float: inline-end;
 
   .viewcode-link {
     float: none;
@@ -138,7 +138,7 @@ dl[class]:not(.option-list, .field-list, .footnote, .glossary, .simple) {
   margin-bottom: 3rem;
 
   dd {
-    margin-left: 2rem;
+    margin-inline-start: 2rem;
 
     // Fix until this will be solved to Sphinx https://github.com/sphinx-doc/sphinx/issues/10815
     // Flex collapses spaces between inline references in unnamed return types,

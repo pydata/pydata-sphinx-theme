@@ -41,7 +41,7 @@
         // Add a # before page section titles to make it clear they are sections
         a::before {
           content: "#";
-          padding-right: 0.2em;
+          padding-inline-end: 0.2em;
           color: var(--pst-color-text-muted);
         }
       }
