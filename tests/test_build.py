@@ -1706,3 +1706,18 @@ def test_is_rtl_stylesheet(sphinx_build_factory) -> None:
     assert "html[dir=rtl] pre" in css
     assert "html[dir=rtl] code" in css
     assert "html[dir=rtl] .prev-next-area .fa-angle-left" in css
+
+
+@pytest.mark.parametrize("is_rtl", [True, False])
+def test_is_rtl_kbd_group(sphinx_build_factory, is_rtl) -> None:
+    """Multi-key shortcuts are grouped on RTL pages so they stay in order."""
+    confoverrides = {"html_theme_options": {"is_rtl": is_rtl}}
+    sphinx_build = sphinx_build_factory("rtl", confoverrides=confoverrides).build()
+    index_html = sphinx_build.html_tree("index.html")
+    groups = index_html.select("span.kbd-group")
+    if is_rtl:
+        assert len(groups) == 1
+        assert [kbd.text for kbd in groups[0].select("kbd")] == ["Ctrl", "C"]
+        assert groups[0].text == "Ctrl+C"
+    else:
+        assert groups == []

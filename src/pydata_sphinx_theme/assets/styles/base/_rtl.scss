@@ -17,6 +17,8 @@ html[dir="rtl"] {
   pre,
   code,
   kbd,
+  .kbd-group,
+  .search-button__kbd-shortcut,
   samp,
   .highlight,
   div[class^="highlight-"],
@@ -69,6 +71,12 @@ html[dir="rtl"] {
       right: auto;
       left: 0;
     }
+  }
+
+  // The shortcut is left-to-right, so set its outer margin on the physical side.
+  .search-button__kbd-shortcut {
+    margin-inline-end: 0;
+    margin-left: 0.5rem;
   }
 
   .me-1 {
