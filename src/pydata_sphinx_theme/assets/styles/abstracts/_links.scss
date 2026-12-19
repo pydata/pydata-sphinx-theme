@@ -80,7 +80,7 @@ $link-hover-decoration-thickness: string.unquote(
 
   // TODO: @trallard to add active styles in subsequent PR
   &:active {
-    color: var(--pst-color-link);
+    color: var(--pst-color-link-hover);
   }
 
   // Visited should still be hoverable
