@@ -188,7 +188,7 @@ changes to `src/` are automatically bundled with the package, and the documentat
 To run the development server with `tox`, run the following command:
 
 ```console
-# note the -m flag vs. other commands in this guide
+$ # note the -m flag vs. other commands in this guide
 $ tox run -m docs-live-server
 ```
 
@@ -230,11 +230,11 @@ pass.
 To run the build tests with `tox`, run the following command:
 
 ```console
-# this will compile the assets and run the tests (with test coverage)
-# note the use of the `-m` flag vs. other commands in this guide
+$ # this will compile the assets and run the tests (with test coverage)
+$ # note the use of the `-m` flag vs. other commands in this guide
 $ tox run -m tests
 
-# to run the tests only without pre-compiling the assets and without coverage (for example if you recently compiled the assets)
+$ # to run the tests only without pre-compiling the assets and without coverage (for example if you recently compiled the assets)
 $ tox run -e tests-no-cov
 ```
 
@@ -251,10 +251,10 @@ other test environments, such as `a11y-tests`.
 To run the accessibility checks:
 
 ```console
-# this will compile the assets, build the documentation, and run the accessibility tests
+$ # this will compile the assets, build the documentation, and run the accessibility tests
 $ tox run -m a11y
 
-# to run the tests without pre-compiling the assets and without re-building the docs (for example if you recently compiled the assets or built the docs)
+$ # to run the tests without pre-compiling the assets and without re-building the docs (for example if you recently compiled the assets or built the docs)
 $ tox run -e a11y-tests
 ```
 
