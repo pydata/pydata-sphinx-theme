@@ -26,8 +26,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "quarterly"
     labels:
       - "tag: dependencies"
       - "tag: javascript"
-    open-pull-requests-limit: 0 # security updates only

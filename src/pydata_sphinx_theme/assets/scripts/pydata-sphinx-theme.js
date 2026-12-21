@@ -645,6 +645,7 @@ function populateVersionSwitcher(data, versionSwitcherBtns) {
       anchor.classList.add("active");
       versionSwitcherBtns.forEach((btn) => {
         btn.innerText = entry.name;
+        btn.setAttribute("aria-label", `Documentation version: ${entry.name}`);
         btn.dataset["activeVersionName"] = entry.name;
         btn.dataset["activeVersion"] = entry.version;
       });
