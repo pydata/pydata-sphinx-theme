@@ -206,13 +206,13 @@ $link-hover-decoration-thickness: string.unquote(
   }
 
   &:hover {
-    color: var(--pst-color-secondary);
+    color: var(--pst-color-link-hover-higher-contrast);
     text-decoration: none; // override the link-style-hover mixin
     &::before {
       @if $link-hover-decoration-thickness {
         border-#{if(sass($nav): top; else: bottom)}: $link-hover-decoration-thickness
           solid
-          var(--pst-color-secondary);
+          var(--pst-color-link-hover-higher-contrast);
       }
     }
   }
