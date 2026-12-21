@@ -10,9 +10,9 @@
 | src/pydata\_sphinx\_theme/pygments.py           |       45 |        1 |       16 |        1 |     97% |        75 |
 | src/pydata\_sphinx\_theme/short\_link.py        |       57 |        1 |       34 |        5 |     93% |93-\>95, 98-\>125, 101-\>125, 114, 117-\>125 |
 | src/pydata\_sphinx\_theme/toctree.py            |      310 |       16 |      170 |       19 |     93% |99-102, 106-\>exit, 179, 235-236, 381, 429-\>427, 432, 434-\>468, 451-\>455, 501-\>499, 522, 533, 573, 577, 634, 637, 719, 826, 847-\>835, 854 |
-| src/pydata\_sphinx\_theme/translator.py         |       42 |       19 |       14 |        1 |     50% |42-65, 72-73, 93-95, 107-116 |
+| src/pydata\_sphinx\_theme/translator.py         |       42 |        6 |       14 |        2 |     82% |51, 93-95, 107-116 |
 | src/pydata\_sphinx\_theme/utils.py              |       66 |        1 |       30 |        2 |     97% |33, 79-\>exit |
-| **TOTAL**                                       |  **823** |   **58** |  **394** |   **43** | **91%** |           |
+| **TOTAL**                                       |  **823** |   **45** |  **394** |   **44** | **92%** |           |
 
 1 file skipped due to complete coverage.
 
