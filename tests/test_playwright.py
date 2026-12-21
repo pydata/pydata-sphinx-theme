@@ -90,6 +90,9 @@ def test_version_switcher_highlighting(
         # version name
         button = page.get_by_role("button").filter(has_text="dev")
         active_version_name = button.get_attribute("data-active-version-name")
+        expect(button).to_have_attribute(
+            "aria-label", f"Documentation version: {active_version_name}"
+        )
 
         # here we do include_hidden, since we are not adding this in the sidebar
         # we should only get one entry
