@@ -25,7 +25,7 @@ from . import (
 )
 
 
-__version__ = "0.26.0dev0"
+__version__ = "0.26.0rc0"
 
 
 def update_config(app):

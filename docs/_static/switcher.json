@@ -4,6 +4,11 @@
     "url": "https://pydata-sphinx-theme.readthedocs.io/en/latest/"
   },
   {
+    "name": "0.26.0rc0",
+    "version": "v0.26.0rc0",
+    "url": "https://pydata-sphinx-theme.readthedocs.io/en/v0.26.0rc0/"
+  },
+  {
     "name": "0.25.0 (stable)",
     "version": "v0.25.0",
     "url": "https://pydata-sphinx-theme.readthedocs.io/en/stable/",
