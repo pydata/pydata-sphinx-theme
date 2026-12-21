@@ -99,6 +99,12 @@
     input {
       font-size: var(--pst-font-size-icon);
     }
+
+    // Only the input text uses the display font. Applying it to the <i> icon
+    // would override the FontAwesome font and render a missing glyph.
+    input {
+      font-family: var(--pst-font-family-display);
+    }
   }
 
   /* In pydata-sphinx-theme.js this container is appended below

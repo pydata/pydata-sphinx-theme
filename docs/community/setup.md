@@ -50,7 +50,7 @@ First off you'll need your copy of the `pydata-sphinx-theme` codebase.
 You can clone it for local development like so:
 
 1. **Fork the repository**, so you have your own copy on GitHub.
-   See [the GitHub forking guide](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) for more information.
+   See [the GitHub forking guide](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo) for more information.
 2. **Clone the repository locally** so that you have a local copy to work from:
 
    ```console
@@ -66,7 +66,7 @@ To simplify this process, we use a few helper tools:
 - [The Sphinx Theme Builder](https://sphinx-theme-builder.readthedocs.io/en/latest/) compiles web assets in an automated way.
 - [pre-commit](https://pre-commit.com/) for automatically enforcing code standards and quality checks before commits.
 - [tox](https://tox.wiki/en/latest/index.html) for automating common development tasks.
-- [pandoc](https://pandoc.org/) the universal document converter.
+- [pandoc](https://pandoc.org/) the universal document converter (must be installed system-wide).
 
 In particular, `tox` can be used to automatically create isolated local development environments with all the correct packages installed to work on the theme.
 The rest of this guide focuses on using `tox` to start with a basic environment.
@@ -188,7 +188,7 @@ changes to `src/` are automatically bundled with the package, and the documentat
 To run the development server with `tox`, run the following command:
 
 ```console
-# note the -m flag vs. other commands in this guide
+$ # note the -m flag vs. other commands in this guide
 $ tox run -m docs-live-server
 ```
 
@@ -230,11 +230,11 @@ pass.
 To run the build tests with `tox`, run the following command:
 
 ```console
-# this will compile the assets and run the tests (with test coverage)
-# note the use of the `-m` flag vs. other commands in this guide
+$ # this will compile the assets and run the tests (with test coverage)
+$ # note the use of the `-m` flag vs. other commands in this guide
 $ tox run -m tests
 
-# to run the tests only without pre-compiling the assets and without coverage (for example if you recently compiled the assets)
+$ # to run the tests only without pre-compiling the assets and without coverage (for example if you recently compiled the assets)
 $ tox run -e tests-no-cov
 ```
 
@@ -251,10 +251,10 @@ other test environments, such as `a11y-tests`.
 To run the accessibility checks:
 
 ```console
-# this will compile the assets, build the documentation, and run the accessibility tests
+$ # this will compile the assets, build the documentation, and run the accessibility tests
 $ tox run -m a11y
 
-# to run the tests without pre-compiling the assets and without re-building the docs (for example if you recently compiled the assets or built the docs)
+$ # to run the tests without pre-compiling the assets and without re-building the docs (for example if you recently compiled the assets or built the docs)
 $ tox run -e a11y-tests
 ```
 

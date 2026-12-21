@@ -11,20 +11,20 @@ ci:
 
 repos:
   - repo: "https://github.com/astral-sh/ruff-pre-commit"
-    rev: "v0.16.10"
+    rev: "v0.17.6"
     hooks:
       - id: ruff
         args: [--exit-non-zero-on-fix]
       - id: ruff-format
 
   - repo: "https://github.com/asottile/pyupgrade"
-    rev: v3.21.2
+    rev: v3.22.0
     hooks:
       - id: pyupgrade
         args: [--py311-plus]
 
   - repo: "https://github.com/Riverside-Healthcare/djLint"
-    rev: v1.46.4
+    rev: v1.54.5
     hooks:
       - id: djlint-jinja
         types_or: ["html"]
@@ -35,7 +35,7 @@ repos:
       - id: doc8
 
   - repo: "https://github.com/kynan/nbstripout"
-    rev: "0.9.1"
+    rev: "0.9.2"
     hooks:
       - id: nbstripout
 
