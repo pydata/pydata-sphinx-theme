@@ -17,9 +17,9 @@ $sidebar-padding-right: 1rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-height: calc(100vh - #{$header-height-total});
+  max-height: calc(100vh - var(--pst-header-height));
   position: sticky;
-  top: $header-height-total;
+  top: var(--pst-header-height);
 
   @include make-col(3);
 
@@ -261,6 +261,10 @@ nav.bd-links {
     box-shadow: none;
     margin-right: $focus-ring-width; // prevent the right side focus ring from disappearing under the sidebar right edge
 
+    code {
+      color: inherit;
+    }
+
     &.reference.external {
       &::after {
         font: var(--fa-font-solid);
@@ -275,10 +279,15 @@ nav.bd-links {
     @include link-sidebar-current;
 
     background-color: transparent;
+
+    code {
+      color: var(--pst-color-link-higher-contrast);
+    }
   }
 
   // Title
   p.bd-links__title {
+    font-family: var(--pst-font-family-display);
     font-size: var(--pst-sidebar-header-font-size);
     font-weight: var(--pst-sidebar-header-font-weight);
     margin-bottom: 0.5rem;

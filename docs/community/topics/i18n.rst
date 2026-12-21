@@ -25,7 +25,7 @@ The general process for internationalizing and localizing the theme is as follow
 
 #. :ref:`Mark strings in the theme as localizable <adding-localizable-text>`.
 #. :ref:`Extract localizable strings <updating-localization-files>` to a message catalog template ``POT`` (``PO`` template file).
-#. Generare a ``PO`` file from the ``POT`` file for :ref:`a new language (locale) you want to localize <adding-new-language>`
+#. Generate a ``PO`` file from the ``POT`` file for :ref:`a new language (locale) you want to localize <adding-new-language>`
    (or :ref:`update existing localization files <updating-localization-files>`).
 #. :ref:`Compile the message catalogs <compiling-localization-files>` to binary ``MO`` files.
 #. :ref:`Localize the theme <localizing-the-theme>`.

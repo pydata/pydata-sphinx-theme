@@ -50,7 +50,7 @@ First off you'll need your copy of the `pydata-sphinx-theme` codebase.
 You can clone it for local development like so:
 
 1. **Fork the repository**, so you have your own copy on GitHub.
-   See [the GitHub forking guide](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) for more information.
+   See [the GitHub forking guide](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo) for more information.
 2. **Clone the repository locally** so that you have a local copy to work from:
 
    ```console
@@ -66,7 +66,7 @@ To simplify this process, we use a few helper tools:
 - [The Sphinx Theme Builder](https://sphinx-theme-builder.readthedocs.io/en/latest/) compiles web assets in an automated way.
 - [pre-commit](https://pre-commit.com/) for automatically enforcing code standards and quality checks before commits.
 - [tox](https://tox.wiki/en/latest/index.html) for automating common development tasks.
-- [pandoc](https://pandoc.org/) the universal document converter.
+- [pandoc](https://pandoc.org/) the universal document converter (must be installed system-wide).
 
 In particular, `tox` can be used to automatically create isolated local development environments with all the correct packages installed to work on the theme.
 The rest of this guide focuses on using `tox` to start with a basic environment.
@@ -113,8 +113,9 @@ They will not be installed in the isolated environments used by `tox`.
 
 Alternatively, if you do not want to install pre-commit and its dependencies globally, you can use `tox` to run the checks:
 
-```python
-tox -e run lint
+```console
+$ npm ci
+$ tox run -e lint
 ```
 
 The caveat to using `tox` is that this will not install the required hooks to run the checks automatically before each commit, so you need to run this manually.

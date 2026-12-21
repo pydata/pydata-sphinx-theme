@@ -46,6 +46,10 @@ nav.page-toc {
 
       background-color: transparent;
 
+      code {
+        color: var(--pst-color-link-higher-contrast);
+      }
+
       &:hover {
         color: var(--pst-color-link-hover);
       }

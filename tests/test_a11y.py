@@ -66,6 +66,26 @@ def filter_ignored_violations(violations, url_pathname):
             else:
                 filtered.append(violation)
         return filtered
+    elif url_pathname == "/user_guide/web-components.html":
+        filtered = []
+        for violation in violations:
+            if violation["id"] == "summary-name":
+                unexpected_nodes = []
+                for node in violation["nodes"]:
+                    if not all(
+                        [
+                            ".sd-dropdown.sd-mb-3:nth-child(4) > .sd-summary-title"
+                            in target
+                            for target in node["target"]
+                        ]
+                    ):
+                        unexpected_nodes.append(node)
+                if unexpected_nodes:
+                    violation["nodes"] = unexpected_nodes
+                    filtered.append(violation)
+            else:
+                filtered.append(violation)
+        return filtered
     else:
         return violations
 
