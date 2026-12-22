@@ -78,7 +78,6 @@ $link-hover-decoration-thickness: string.unquote(
     @include link-decoration-hover;
   }
 
-  // TODO: @trallard to add active styles in subsequent PR
   &:active {
     color: var(--pst-color-link-hover);
   }
