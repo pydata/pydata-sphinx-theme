@@ -1682,3 +1682,42 @@ def test_dark_mode_images_other_builders(sphinx_build_factory, buildername) -> N
     assert [fig["id"] for fig in figures] == ["fig-plot-light", "fig-plot-dark"]
     for fig in figures:
         assert fig.select("figcaption")[0].get_text(strip=True).startswith("Fig. 1")
+
+
+@pytest.mark.parametrize("is_rtl", [True, False])
+def test_is_rtl(sphinx_build_factory, is_rtl) -> None:
+    """The ``is_rtl`` option sets ``dir="rtl"`` on the ``<html>`` element."""
+    confoverrides = {"html_theme_options": {"is_rtl": is_rtl}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    html = sphinx_build.html_tree("index.html").select_one("html")
+    if is_rtl:
+        assert html.get("dir") == "rtl"
+    else:
+        assert html.get("dir") is None
+
+
+def test_is_rtl_stylesheet(sphinx_build_factory) -> None:
+    """The theme stylesheet keeps code LTR and mirrors arrows in RTL pages."""
+    confoverrides = {"html_theme_options": {"is_rtl": True}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    css = (
+        sphinx_build.outdir / "_static" / "styles" / "pydata-sphinx-theme.css"
+    ).read_text()
+    assert "html[dir=rtl] pre" in css
+    assert "html[dir=rtl] code" in css
+    assert "html[dir=rtl] .prev-next-area .fa-angle-left" in css
+
+
+@pytest.mark.parametrize("is_rtl", [True, False])
+def test_is_rtl_kbd_group(sphinx_build_factory, is_rtl) -> None:
+    """Multi-key shortcuts are grouped on RTL pages so they stay in order."""
+    confoverrides = {"html_theme_options": {"is_rtl": is_rtl}}
+    sphinx_build = sphinx_build_factory("rtl", confoverrides=confoverrides).build()
+    index_html = sphinx_build.html_tree("index.html")
+    groups = index_html.select("span.kbd-group")
+    if is_rtl:
+        assert len(groups) == 1
+        assert [kbd.text for kbd in groups[0].select("kbd")] == ["Ctrl", "C"]
+        assert groups[0].text == "Ctrl+C"
+    else:
+        assert groups == []

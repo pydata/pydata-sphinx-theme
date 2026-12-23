@@ -49,14 +49,14 @@
     }
 
     &.left-prev {
-      float: left;
+      float: inline-start;
     }
 
     &.right-next {
-      float: right;
+      float: inline-end;
 
       div.prev-next-info {
-        text-align: right;
+        text-align: end;
       }
     }
   }

@@ -9,7 +9,7 @@
   }
 
   & > ul {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 
   li[class^="toctree-l"] {
@@ -39,6 +39,6 @@ nav.contents  // Docutils >= 0.18
   // Style similarly to toctree
   ul.simple {
     list-style: none;
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 }

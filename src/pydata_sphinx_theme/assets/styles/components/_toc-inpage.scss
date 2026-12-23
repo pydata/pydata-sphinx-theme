@@ -35,8 +35,8 @@ nav.page-toc {
     padding: $toc-item-padding-y 0;
 
     // Padding w/ negative margin so the top TOC item highlight overlaps w/ the TOC border
-    padding-left: 1rem;
-    margin-left: -1rem;
+    padding-inline-start: 1rem;
+    margin-inline-start: -1rem;
 
     @include link-sidebar;
 

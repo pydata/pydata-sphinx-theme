@@ -27,11 +27,11 @@
   padding: 0.5rem;
 
   @include media-breakpoint-up($breakpoint-sidebar-secondary) {
-    border-left: 1px solid var(--pst-color-border);
-    padding-left: 1rem;
+    border-inline-start: 1px solid var(--pst-color-border);
+    padding-inline-start: 1rem;
   }
 
   i {
-    padding-right: 0.5rem;
+    padding-inline-end: 0.5rem;
   }
 }
