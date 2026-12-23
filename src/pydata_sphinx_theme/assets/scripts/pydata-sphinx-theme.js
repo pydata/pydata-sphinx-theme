@@ -247,7 +247,7 @@ var useCommandKey =
   navigator.platform.indexOf("Mac") === 0 || navigator.platform === "iPhone";
 
 /**
- * Change the search hint to `meta key` if we are a Mac
+ * Change the search hint to `meta key` if we are a Mac and set aria-keyshortcuts.
  */
 
 var changeSearchShortcutKey = () => {
@@ -257,6 +257,10 @@ var changeSearchShortcutKey = () => {
       (f) => (f.querySelector("kbd.kbd-shortcut__modifier").innerText = "⌘"),
     );
   }
+  const keyShortcut = useCommandKey ? "Meta+K" : "Control+K";
+  document.querySelectorAll(".search-button__button").forEach((btn) => {
+    btn.setAttribute("aria-keyshortcuts", keyShortcut);
+  });
 };
 
 const closeDialogOnBackdropClick = ({
