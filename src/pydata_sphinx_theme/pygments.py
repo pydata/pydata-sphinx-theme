@@ -8,8 +8,10 @@ from functools import partial
 from pathlib import Path
 
 from pygments.formatters import HtmlFormatter
+from pygments.style import Style, StyleMeta
 from pygments.styles import get_all_styles
 from sphinx.application import Sphinx
+from sphinx.highlighting import PygmentsBridge
 
 from .utils import get_theme_options_dict, maybe_warn
 
@@ -22,7 +24,17 @@ def _get_styles(formatter: HtmlFormatter, prefix: str) -> None:
     yield from formatter.get_token_style_defs(prefix)
 
 
-def get_pygments_stylesheet(light_style: str, dark_style: str) -> str:
+def _import_style(style_name: str) -> type[Style]:
+    """Import a style given as "module.Class", the way Sphinx does."""
+    style = PygmentsBridge().get_style(style_name)
+    if not isinstance(style, StyleMeta):
+        raise TypeError("not a Pygments style class")
+    return style
+
+
+def get_pygments_stylesheet(
+    light_style: str | type[Style], dark_style: str | type[Style]
+) -> str:
     """Generate the theme-specific pygments.css.
 
     There is no way to tell Sphinx how the theme handles modes.
@@ -83,13 +95,19 @@ def overwrite_pygments_css(app: Sphinx, exception=None):
 
         # make sure we can load the style
         if style_name not in pygments_styles:
+            style, reason = fallback, ""
+            if "." in str(style_name):
+                try:
+                    style = _import_style(style_name)
+                except Exception as error:  # Importing can raise anything
+                    reason = f" ({error})"
             # only warn if user asked for a highlight theme that we can't find
-            if style_name is not None:
+            if style is fallback and style_name is not None:
                 warning(
-                    f"Highlighting style {style_name} not found by pygments, "
+                    f"Highlighting style {style_name} not found by pygments{reason}, "
                     f"falling back to {fallback}."
                 )
-            style_name = fallback
+            style_name = style
 
         # assign to the appropriate variable
         if light_or_dark == "light":

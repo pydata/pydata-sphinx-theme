@@ -1176,13 +1176,26 @@ def test_math_header_item(sphinx_build_factory, file_regression) -> None:
             ("#6730c5", "#dcc6e0"),
             id="real",
         ),
+        pytest.param(
+            (
+                "pygments.styles.friendly.FriendlyStyle",
+                "pygments.styles.vim.VimStyle",
+            ),
+            ("#007020", "#cdcd00"),
+            id="module-class",
+        ),
+        pytest.param(
+            ("fake_module.FakeStyle", "pygments.util.ClassNotFound"),
+            ("#204a87", "#66d9ef"),
+            id="fake-module-class",
+        ),
     ),
 )
 def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -> None:
     """Test that setting color themes works.
 
-    NOTE: the expected keyword colors for fake_foo and fake_bar are the colors
-    from the fallback styles (tango and monokai, respectively).
+    NOTE: the expected keyword colors for styles that can't be loaded are the
+    colors from the fallback styles (tango and monokai, respectively).
     """
     confoverrides = {
         "html_theme_options": {
@@ -1196,10 +1209,10 @@ def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -
     )
     warnings = sphinx_build.warnings.strip().split("\n")
     # see if our warnings worked
-    if style_names[0].startswith("fake"):
+    if keyword_colors == ("#204a87", "#66d9ef"):
         assert len(warnings) == 2
-        assert re.search(r"Highlighting style fake_foo.*tango", warnings[0])
-        assert re.search(r"Highlighting style fake_bar.*monokai", warnings[1])
+        assert re.search(rf"Highlighting style {style_names[0]} .*tango", warnings[0])
+        assert re.search(rf"Highlighting style {style_names[1]} .*monokai", warnings[1])
     else:
         assert warnings == [""]
     # test that the rendered HTML has highlighting spans

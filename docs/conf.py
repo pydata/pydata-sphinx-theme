@@ -319,6 +319,7 @@ bad_classes = (
     r"matplotlib\.figure\.Figure",
     r"matplotlib\.figure\.FigureBase",
     r"pygments\.formatters\.HtmlFormatter",
+    r"pygments\.style\.Style",
 )
 nitpick_ignore_regex = [
     *[("py:class", target) for target in bad_classes],
