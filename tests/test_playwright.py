@@ -234,6 +234,39 @@ def test_search_shortcut_handler_can_be_removed(
     _check_test_site(site_name, site_path, check_search_shortcut)
 
 
+@pytest.mark.parametrize(
+    ("platform", "expected_shortcut", "expected_modifier"),
+    [
+        ("Linux x86_64", "Control+K", "Ctrl"),
+        ("MacIntel", "Meta+K", "⌘"),
+    ],
+)
+def test_search_button_accessibility(
+    sphinx_build_factory: Callable,
+    page: Page,
+    serve_directory: Callable,
+    platform: str,
+    expected_shortcut: str,
+    expected_modifier: str,
+) -> None:
+    """Search button exposes Search as its accessible name and aria-keyshortcuts."""
+    site_path = _build_test_site("base", sphinx_build_factory)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.add_init_script(
+        f'Object.defineProperty(navigator, "platform", {{get: () => "{platform}"}});'
+    )
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    button = page.locator(".navbar-header-items .search-button-field")
+    shortcut = button.locator(".search-button__kbd-shortcut")
+    modifier = shortcut.locator("kbd.kbd-shortcut__modifier").first
+
+    expect(button).to_have_accessible_name("Search")
+    expect(button).to_have_attribute("aria-keyshortcuts", expected_shortcut)
+    expect(shortcut).to_have_attribute("aria-hidden", "true")
+    expect(modifier).to_have_text(expected_modifier)
+
+
 def test_breadcrumbs_everywhere(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
