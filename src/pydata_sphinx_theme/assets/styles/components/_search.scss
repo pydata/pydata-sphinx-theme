@@ -86,7 +86,7 @@
   border: none;
 
   &::backdrop {
-    background-color: black;
+    background-color: oklch(0% 0 none);
     opacity: 0.5;
   }
 

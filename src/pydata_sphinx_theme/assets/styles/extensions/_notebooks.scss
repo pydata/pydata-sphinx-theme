@@ -67,12 +67,12 @@ div.nblast.container {
 .nbinput.container .prompt pre {
   html[data-theme="light"] & {
     // Copied from accessible-pygments [a11y-high-contrast-light](https://github.com/Quansight-Labs/accessible-pygments/tree/main/a11y_pygments/a11y_high_contrast_light)
-    color: #005b82;
+    color: oklch(44.58% 0.0963 236.28deg);
   }
 
   html[data-theme="dark"] & {
     // Copied from accessible-pygments [a11y-high-contrast-dark](https://github.com/Quansight-Labs/accessible-pygments/tree/main/a11y_pygments/a11y_high_contrast_dark)
-    color: #00e0e0;
+    color: oklch(82.09% 0.1401 194.77deg);
   }
 }
 
@@ -81,12 +81,12 @@ div.nblast.container {
 .nboutput.container .prompt pre {
   html[data-theme="light"] & {
     // Copied from accessible-pygments [a11y-high-contrast-light](https://github.com/Quansight-Labs/accessible-pygments/tree/main/a11y_pygments/a11y_high_contrast_light)
-    color: #a12236;
+    color: oklch(46.82% 0.1617 18.04deg);
   }
 
   html[data-theme="dark"] & {
     // Copied from accessible-pygments [a11y-high-contrast-dark](https://github.com/Quansight-Labs/accessible-pygments/tree/main/a11y_pygments/a11y_high_contrast_dark)
-    color: #ffa07a;
+    color: oklch(79.38% 0.1248 42.42deg);
   }
 }
 

@@ -31,7 +31,7 @@ div#searchbox {
       transition: box-shadow 0.25s ease-out;
 
       &:hover {
-        box-shadow: inset 0 0 50px 50px rgb(0 0 0 / 25%);
+        box-shadow: inset 0 0 50px 50px oklch(0% 0 none / 25%);
       }
 
       &::before {
