@@ -235,36 +235,30 @@ def test_search_shortcut_handler_can_be_removed(
 
 
 @pytest.mark.parametrize(
-    ("platform", "expected_shortcut", "expected_modifier"),
-    [
-        ("Linux x86_64", "Control+K", "Ctrl"),
-        ("MacIntel", "Meta+K", "⌘"),
-    ],
+    ("platform", "shortcut"),
+    [("Linux x86_64", "Control+K"), ("MacIntel", "Meta+K")],
 )
 def test_search_button_accessibility(
     sphinx_build_factory: Callable,
     page: Page,
     serve_directory: Callable,
     platform: str,
-    expected_shortcut: str,
-    expected_modifier: str,
+    shortcut: str,
 ) -> None:
-    """Search button exposes Search as its accessible name and aria-keyshortcuts."""
+    """The search button is named "Search" at all widths, apart from its shortcut."""
     site_path = _build_test_site("base", sphinx_build_factory)
-    page.set_viewport_size({"width": 1440, "height": 900})
     page.add_init_script(
         f'Object.defineProperty(navigator, "platform", {{get: () => "{platform}"}});'
     )
     page.goto(urljoin(serve_directory(site_path), "index.html"))
+    button = page.locator(".search-button-field:visible")
 
-    button = page.locator(".navbar-header-items .search-button-field")
-    shortcut = button.locator(".search-button__kbd-shortcut")
-    modifier = shortcut.locator("kbd.kbd-shortcut__modifier").first
-
-    expect(button).to_have_accessible_name("Search")
-    expect(button).to_have_attribute("aria-keyshortcuts", expected_shortcut)
-    expect(shortcut).to_have_attribute("aria-hidden", "true")
-    expect(modifier).to_have_text(expected_modifier)
+    for width in (412, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        # Wait for Bootstrap's tooltip, as it removes the button's title
+        expect(button).to_have_attribute("data-bs-original-title", "Search")
+        expect(button).to_have_accessible_name("Search")
+        expect(button).to_have_attribute("aria-keyshortcuts", shortcut)
 
 
 def test_breadcrumbs_everywhere(

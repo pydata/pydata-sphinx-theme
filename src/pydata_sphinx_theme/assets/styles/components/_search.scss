@@ -166,12 +166,19 @@
     align-items: center;
   }
 
-  // Only the icon should be visible on narrow screens
-  > :not(svg, i) {
-    display: none;
+  > span {
+    display: flex;
+  }
 
-    @include media-breakpoint-up(lg) {
-      display: flex;
+  // Only the icon should be visible on narrow screens
+  @include media-breakpoint-down(lg) {
+    > .search-button__kbd-shortcut {
+      display: none;
+    }
+
+    // Still names the button for screen readers
+    > .search-button__default-text {
+      @include visually-hidden;
     }
   }
 }

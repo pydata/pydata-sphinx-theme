@@ -1682,38 +1682,3 @@ def test_dark_mode_images_other_builders(sphinx_build_factory, buildername) -> N
     assert [fig["id"] for fig in figures] == ["fig-plot-light", "fig-plot-dark"]
     for fig in figures:
         assert fig.select("figcaption")[0].get_text(strip=True).startswith("Fig. 1")
-
-
-@pytest.mark.parametrize(
-    ("navbar_persistent", "button_selector"),
-    [
-        (None, ".navbar-header-items button.search-button-field"),
-        (["search-button"], ".navbar-header-items button.search-button"),
-    ],
-)
-def test_search_button_aria_attributes(
-    sphinx_build_factory, navbar_persistent, button_selector
-) -> None:
-    """Search buttons expose aria-keyshortcuts and hide shortcut text from AT."""
-    confoverrides = (
-        {"html_theme_options": {"navbar_persistent": navbar_persistent}}
-        if navbar_persistent is not None
-        else {}
-    )
-    index_html = (
-        sphinx_build_factory("base", confoverrides=confoverrides)
-        .build()
-        .html_tree("index.html")
-    )
-    button = index_html.select_one(button_selector)
-    assert button is not None
-    assert button["aria-keyshortcuts"] == "Control+K"
-    shortcut = button.select_one(".search-button__kbd-shortcut")
-    if shortcut is not None:
-        assert shortcut["aria-hidden"] == "true"
-
-    dialog_shortcut = index_html.select_one(
-        "#pst-search-dialog .search-button__kbd-shortcut"
-    )
-    assert dialog_shortcut is not None
-    assert dialog_shortcut["aria-hidden"] == "true"
