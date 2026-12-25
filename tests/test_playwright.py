@@ -234,6 +234,39 @@ def test_search_shortcut_handler_can_be_removed(
     _check_test_site(site_name, site_path, check_search_shortcut)
 
 
+@pytest.mark.parametrize("disable_search", [False, True])
+def test_search_shortcut_respects_disable_search(
+    sphinx_build_factory: Callable,
+    page: Page,
+    serve_directory: Callable,
+    disable_search: bool,
+) -> None:
+    """Leave the browser's search shortcut alone when theme search is disabled."""
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": {"disable_search": disable_search}}
+    ).build()
+    page.goto(urljoin(serve_directory(sphinx_build.outdir), "index.html"))
+    page.evaluate(
+        """() => {
+            window.searchShortcutCancelled = null;
+            window.addEventListener("keydown", (event) => {
+                if (event.key.toLowerCase() === "k") {
+                    window.searchShortcutCancelled = event.defaultPrevented;
+                }
+            });
+        }"""
+    )
+
+    page.keyboard.press("ControlOrMeta+k")
+    cancelled = page.evaluate("window.searchShortcutCancelled")
+    assert cancelled is (not disable_search)
+    dialog = page.locator("#pst-search-dialog")
+    if disable_search:
+        expect(dialog).to_have_count(0)
+    else:
+        expect(dialog).to_be_visible()
+
+
 @pytest.mark.parametrize(
     ("platform", "expected_shortcut", "expected_modifier"),
     [
