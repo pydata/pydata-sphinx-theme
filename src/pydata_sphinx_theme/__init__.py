@@ -30,11 +30,16 @@ __version__ = "0.26.0rc0"
 
 def update_config(app):
     """Update config with new default values and handle deprecated keys."""
+    # Non-HTML builders (e.g. latex, linkcheck) don't use the theme
+    if app.builder.format != "html":
+        return
+
     # By the time `builder-inited` happens, `app.builder.theme_options` already exists.
     # At this point, modifying app.config.html_theme_options will NOT update the
     # page's HTML context (e.g. in jinja, `theme_keyword`).
     # To do this, you must manually modify `app.builder.theme_options`.
     theme_options = utils.get_theme_options_dict(app)
+    get_theme_option = partial(utils.get_theme_option, app)
     warning = partial(utils.maybe_warn, app)
 
     # TODO: DEPRECATE after v1.0
@@ -48,18 +53,19 @@ def update_config(app):
             )
 
     # Validate icon links
-    if not isinstance(theme_options.get("icon_links", []), list):
+    icon_links = get_theme_option("icon_links") or []
+    if not isinstance(icon_links, list):
         raise ExtensionError(
             "`icon_links` must be a list of dictionaries, you provided "
-            f"type {type(theme_options.get('icon_links'))}."
+            f"type {type(icon_links)}."
             "If you wish to disable this feature, either do not provide "
             "a value (leave undefined), or set to an empty list."
         )
 
     # If search is disabled and the user hasn't explicitly set navbar_persistent,
     # drop the default search button field. The default itself lives in
-    # theme.conf so that child themes can override it.
-    if theme_options.get("disable_search", False):
+    # theme.conf so that derived themes can override it.
+    if utils.to_bool(get_theme_option("disable_search")):
         theme_options.setdefault("navbar_persistent", [])
 
     # Set the anchor link default to be # if the user hasn't provided their own
@@ -67,10 +73,10 @@ def update_config(app):
         app.config.html_permalinks_icon = "#"
 
     # check the validity of the theme switcher file
-    is_dict = isinstance(theme_options.get("switcher"), dict)
-    should_test = theme_options.get("check_switcher", True)
+    is_dict = isinstance(get_theme_option("switcher"), dict)
+    should_test = utils.to_bool(get_theme_option("check_switcher"))
     if is_dict and should_test:
-        theme_switcher = theme_options.get("switcher")
+        theme_switcher = get_theme_option("switcher")
 
         # raise an error if one of these compulsory keys is missing
         json_url = theme_switcher["json_url"]
@@ -111,7 +117,7 @@ def update_config(app):
                 )
 
     # Add an analytics ID to the site if provided
-    analytics = theme_options.get("analytics", {})
+    analytics = get_theme_option("analytics")
     if analytics:
         # Plausible analytics
         plausible_domain = analytics.get("plausible_analytics_domain")
@@ -167,14 +173,13 @@ def update_config(app):
     ]
     # Add extra icon links entries if there were shortcuts present
     # TODO: Deprecate this at some point in the future?
-    icon_links = theme_options.get("icon_links", [])
     for url, icon, name in shortcuts:
-        if theme_options.get(url):
+        if get_theme_option(url):
             # This defaults to an empty list so we can always insert
             icon_links.insert(
                 0,
                 {
-                    "url": theme_options.get(url),
+                    "url": get_theme_option(url),
                     "icon": icon,
                     "name": name,
                     "type": "fontawesome",
@@ -183,7 +188,7 @@ def update_config(app):
     theme_options["icon_links"] = icon_links
 
     # Prepare the logo config dictionary
-    theme_logo = theme_options.get("logo")
+    theme_logo = get_theme_option("logo")
     if not theme_logo:
         # In case theme_logo is an empty string
         theme_logo = {}
@@ -321,9 +326,7 @@ def add_shorten_xform(app: Sphinx) -> None:
     # have no theme
     if not hasattr(app.builder, "theme"):
         return
-    theme_options = utils.get_theme_options_dict(app)
-    theme_conf_options = app.builder.theme.get_options()
-    if (theme_conf_options | theme_options).get("shorten_urls"):
+    if utils.to_bool(utils.get_theme_option(app, "shorten_urls")):
         app.add_post_transform(short_link.ShortenLinkTransform)
 
 

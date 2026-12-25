@@ -33,6 +33,34 @@ def get_theme_options_dict(app: Sphinx) -> dict[str, Any]:
         return {}
 
 
+def get_theme_option(app: Sphinx, name: str) -> Any:
+    """Return the value of a theme option, with the same rule as Sphinx's templates.
+
+    The first of these to declare the option decides its whole value, even if that
+    is empty or ``None``:
+
+    1. the site, in ``conf.py``
+    2. a derived theme, in its ``theme.conf`` or ``theme.toml``
+    3. this theme, in ``theme.conf``
+
+    Only for builders with an HTML theme, as the others don't load ``theme.conf``.
+    """
+    options = get_theme_options_dict(app)
+    if name not in options:
+        options = app.builder.theme.get_options()
+    return options.get(name)
+
+
+def to_bool(value: Any) -> bool:
+    """Convert an option to a boolean, like the ``tobool`` filter in Sphinx's templates.
+
+    All values in ``theme.conf`` are text, so ``False`` arrives as ``"False"``.
+    """
+    if isinstance(value, str):
+        return value.lower() in {"true", "1", "yes", "on"}
+    return bool(value)
+
+
 def config_provided_by_user(app: Sphinx, key: str) -> bool:
     """Check if the user has manually provided the config."""
     return any(key in ii for ii in [app.config.overrides, app.config._raw_config])
@@ -64,9 +92,7 @@ SPHINX_LOGGER = logging.getLogger(__name__)
 
 def maybe_warn(app: Sphinx, msg, *args, **kwargs):
     """Wraps the Sphinx logger to allow warning suppression."""
-    theme_options = get_theme_options_dict(app)
-    should_warn = theme_options.get("surface_warnings", True)
-    if should_warn:
+    if to_bool(get_theme_option(app, "surface_warnings")):
         SPHINX_LOGGER.warning(msg, *args, **kwargs)
     else:
         SPHINX_LOGGER.info(msg, *args, **kwargs)

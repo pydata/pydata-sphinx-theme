@@ -64,7 +64,7 @@
   {# A tiny helper pixel to detect if we've scrolled #}
   <div id="pst-scroll-pixel-helper"></div>
 
-  {%- if theme_back_to_top_button %}
+  {%- if theme_back_to_top_button | tobool %}
   {# the scroll to top button #}
   <button type="button" class="btn rounded-pill" id="pst-back-to-top">
     <i class="fa-solid fa-arrow-up"></i>
@@ -136,7 +136,7 @@
                 </footer>
               {% endif %}
               {# prev-next buttons #}
-              {% if theme_show_prev_next %}
+              {% if theme_show_prev_next | tobool %}
                 <footer class="prev-next-footer d-print-none">
                   {% include "components/prev-next.html" %}
                 </footer>
