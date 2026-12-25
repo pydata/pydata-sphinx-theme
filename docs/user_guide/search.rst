@@ -92,8 +92,8 @@ you may want to disable the built-in pydata search entirely. Set the
 This does two things automatically:
 
 * The ``#pst-search-dialog`` overlay is omitted from the page, so the
-  built-in search dialog never appears and keyboard shortcuts (:kbd:`Ctrl` +
-  :kbd:`K` / :kbd:`⌘` + :kbd:`K`) do not open it.
+  theme leaves the search shortcut (:kbd:`Ctrl` + :kbd:`K` / :kbd:`⌘` + :kbd:`K`)
+  to the browser or third-party search.
 * ``navbar_persistent`` is set to an empty list, so the default search button
   is no longer rendered in the navbar.
 
