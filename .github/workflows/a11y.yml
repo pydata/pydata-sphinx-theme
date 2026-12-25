@@ -35,7 +35,7 @@ on:
 jobs:
   a11y-tests:
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         # ubuntu-latest = 24.04
         os: ["ubuntu-latest", "ubuntu-22.04", "macos-15"]
