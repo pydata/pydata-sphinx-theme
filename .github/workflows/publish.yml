@@ -76,6 +76,9 @@ jobs:
     needs: [build-package]
     # only run this workflow for pydata owned repositories (avoid forks)
     if: github.repository_owner == 'pydata'
+    permissions:
+      id-token: write # needed for the nightly upload proxy
+    # also required by the package's entry in upload-nightly-action's proxy/packages.json
     environment:
       name: pst-release
     steps:
@@ -90,10 +93,10 @@ jobs:
           tar xvf dist/*.tar.gz --strip-components=1
 
       - name: "Publish PST package to scientific-python-nightly-wheels 🚀"
-        uses: scientific-python/upload-nightly-action@5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0 # 0.6.6
+        uses: scientific-python/upload-nightly-action@954100217d629ac11ad3e344e7dfe6488395e72c # main
         with:
           artifacts_path: dist
-          anaconda_nightly_upload_token: ${{ secrets.ANACONDA_ORG_UPLOAD_TOKEN }}
+          use_trusted_publishing: true
         if: github.repository_owner == 'pydata' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
 
   release-PST:
