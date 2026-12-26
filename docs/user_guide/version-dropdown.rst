@@ -177,14 +177,14 @@ of the locations in ``html_theme_options`` (e.g., ``navbar_end``,
    }
 
 
-Alternatively, you could override one of the other templates to include the
-version switcher in a sidebar. For example, you could define
-``_templates/sidebar-nav-bs.html`` as:
+Alternatively, you could include the version switcher in a sidebar. For example,
+you could set ``html_sidebars`` in ``conf.py``:
 
-.. code:: jinja
+.. code:: python
 
-    {%- include 'version-switcher.html' -%}
-    {{ super() }}
+   html_sidebars = {
+       "**": ["version-switcher", "sidebar-collapse", "sidebar-nav-bs"]
+   }
 
 to insert a version switcher at the top of the primary sidebar, while still
 keeping the default navigation below it. See :doc:`layout` for more

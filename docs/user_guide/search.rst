@@ -31,13 +31,14 @@ the sidebar templates like so:
         "**": ["search-field.html", "sidebar-nav-bs.html", "sidebar-ethical-ads.html"]
     }
 
-If instead, you'd like to put the search field in the top navbar, use the
-following configuration:
+If instead, you'd like to replace the search button in the top navbar with the
+search field, use the following configuration:
 
 .. code:: python
 
    html_theme_options = {
-       "navbar_end": ["navbar-icon-links.html", "search-field.html"]
+       "navbar_end": ["theme-switcher.html", "navbar-icon-links.html", "search-field.html"],
+       "navbar_persistent": [],  # removes the search button
    }
 
 .. warning::
