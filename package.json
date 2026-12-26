@@ -5,11 +5,7 @@
     "build": "webpack --mode=production",
     "build-dev": "webpack",
     "profile": "webpack --profile --json > bundle-stats.json",
-    "view-profile": "webpack-bundle-analyzer bundle-stats.json",
-    "prettier:files": "prettier --write \"**/*{.ts,.tsx,.js,.jsx,.css,.scss,.json,.md}\"",
-    "prettier:check": "prettier --check \"**/*{.ts,.tsx,.js,.jsx,.css,.scss,.json,.md}\"",
-    "stylelint:check": "stylelint \"src/**/*.scss\"",
-    "stylelint:files": "stylelint --fix"
+    "view-profile": "webpack-bundle-analyzer bundle-stats.json"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
@@ -19,14 +15,10 @@
     "html-webpack-plugin": "^5.6.8",
     "imports-loader": "^5.0.0",
     "mini-css-extract-plugin": "^2.10.2",
-    "prettier": "^3.10.2",
     "resolve-url-loader": "^5.0.0",
     "sass": "^1.109.0",
     "sass-loader": "^17.1.1",
     "style-loader": "^4.0.0",
-    "stylelint": "^18.2.0",
-    "stylelint-config-standard-scss": "^18.0.0",
-    "stylelint-prettier": "^5.1.0",
     "terser-webpack-plugin": "^5.6.1",
     "webpack": "^5.113.0",
     "webpack-cli": "^7.3.3"
