@@ -263,14 +263,15 @@ By default, the following configuration is used:
    # ...
    "navbar_start": ["navbar-logo"],
    "navbar_center": ["navbar-nav"],
-   "navbar_end": ["navbar-icon-links"],
-   "navbar_persistent": ["search-button"]
+   "navbar_end": ["theme-switcher", "navbar-icon-links"],
+   "navbar_persistent": ["search-button-field"]
    # ...
    }
 
 .. warning::
 
-    The *Persistent right section* is placed next to the ``navbar_end``, but its elements will remain visible in the header even on small screens when all other elements are collapsed. It has been design for the ``search-button`` only and we cannot guarantee its compatibility with other components.
+    The *Persistent right section* sits next to ``navbar_end`` and remains visible on small screens.
+    It was designed for ``search-button-field``, and other components may not fit.
 
 Configure the navbar center alignment
 -------------------------------------
