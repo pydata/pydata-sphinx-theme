@@ -157,20 +157,25 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
     """Test that things get colored the way we expect them to.
 
     Note: this is not comprehensive! Please feel free to add to this test by editing
-    `../sites/colors/index.rst` and adding more `expect` statements below.
+    `../sites/colors/` and adding more `expect` statements below.
     """
     site_name = "colors"
     site_path = _build_test_site(site_name, sphinx_build_factory=sphinx_build_factory)
 
     def check_colors():
+        page.set_viewport_size(WIDE_VIEWPORT)
         page.goto(urljoin(url_base, f"playwright_tests/{site_name}/index.html"))
-        primary_color = "rgb(10, 125, 145)"
-        hover_color = "rgb(128, 69, 229)"
+        primary_color = "rgb(10, 125, 145)"  # teal-500, --pst-color-primary
+        higher_contrast_color = (
+            "rgb(8, 93, 108)"  # teal-600, --pst-color-link-higher-contrast
+        )
+        hover_color = "rgb(128, 69, 229)"  # violet-500, --pst-color-link-hover
+        muted_color = "rgb(72, 86, 107)"  # gray-600, --pst-color-text-muted
         spans = {
             "text link": primary_color,
             "cross reference link": primary_color,
             "inline code": "rgb(145, 37, 131)",
-            "code link": "rgb(8, 93, 108)",  # teal-600, AKA #085d6c
+            "code link": higher_contrast_color,
         }
         for text, color in spans.items():
             el = page.get_by_text(text).first
@@ -178,6 +183,93 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
             if "link" in text:
                 el.hover()
                 expect(el).to_have_css("color", hover_color)
+
+        # Check sidebar links (both primary and secondary) containing inline code
+        # across current vs non-current and resting / hover / active states.
+        page.goto(urljoin(url_base, f"playwright_tests/{site_name}/sidebar/page1.html"))
+
+        # Make the first secondary sidebar TOC link current/active via click
+        secondary_sidebar = page.locator("#pst-secondary-sidebar")
+        secondary_current = secondary_sidebar.get_by_role(
+            "link", name="Heading with code one"
+        )
+        secondary_other = secondary_sidebar.get_by_role(
+            "link", name="Heading with code two"
+        )
+        secondary_current.click()
+        expect(secondary_current).to_have_class(re.compile("active"))
+        expect(secondary_current).to_have_attribute("aria-current", "true")
+        expect(secondary_other).not_to_have_class(re.compile("active"))
+
+        primary_sidebar = page.locator("#pst-primary-sidebar")
+        primary_current = primary_sidebar.locator("nav.bd-links li.current > a").filter(
+            has_text="Current code page"
+        )
+        primary_other = primary_sidebar.locator(
+            "nav.bd-links li:not(.current) > a"
+        ).filter(has_text="Other code page")
+
+        cases = [
+            # (label, link, resting_link, resting_code, hover, active)
+            (
+                "primary current",
+                primary_current,
+                primary_color,
+                higher_contrast_color,
+                hover_color,
+                hover_color,
+            ),
+            (
+                "primary other",
+                primary_other,
+                muted_color,
+                muted_color,
+                hover_color,
+                hover_color,
+            ),
+            (
+                "secondary current",
+                secondary_current,
+                primary_color,
+                higher_contrast_color,
+                hover_color,
+                hover_color,
+            ),
+            (
+                "secondary other",
+                secondary_other,
+                muted_color,
+                muted_color,
+                hover_color,
+                hover_color,
+            ),
+        ]
+        for label, link, resting_link, resting_code, hover, active in cases:
+            code = link.locator("code")
+            # Resting
+            page.mouse.move(0, 0)
+            expect(link, f"{label} resting link").to_have_css("color", resting_link)
+            expect(code, f"{label} resting code").to_have_css("color", resting_code)
+            # Hover
+            link.hover()
+            expect(link, f"{label} hover link").to_have_css("color", hover)
+            expect(code, f"{label} hover code").to_have_css("color", hover)
+            # Active (both while hovered and without hover)
+            page.mouse.down()
+            try:
+                assert link.evaluate(
+                    "el => el.matches(':hover') && el.matches(':active')"
+                )
+                expect(link, f"{label} hover+active link").to_have_css("color", active)
+                expect(code, f"{label} hover+active code").to_have_css("color", active)
+                page.mouse.move(0, 0)
+                assert link.evaluate(
+                    "el => !el.matches(':hover') && el.matches(':active')"
+                )
+                expect(link, f"{label} active-only link").to_have_css("color", active)
+                expect(code, f"{label} active-only code").to_have_css("color", active)
+            finally:
+                page.mouse.up()
 
     _check_test_site(site_name, site_path, check_colors)
 
