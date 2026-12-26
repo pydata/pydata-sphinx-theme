@@ -103,6 +103,27 @@ def test_theme_dropdown_follows_system_color_scheme(
     expect(dropdown).not_to_have_class(dark_menu)
 
 
+def test_unset_default_mode_means_auto(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """Sites that don't set default_mode start with "auto" active in the menu."""
+    site_path = _build_test_site("base", sphinx_build_factory)
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+    auto = page.locator('.theme-change-button[data-mode="auto"]').first
+    expect(auto).to_contain_class("active")
+
+
+def test_theme_is_set_before_the_main_script_runs(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """A first visit starts in the system's theme, instead of without colors."""
+    site_path = _build_test_site("base", sphinx_build_factory)
+    page.emulate_media(color_scheme="dark")
+    page.route("**/pydata-sphinx-theme.js*", lambda route: route.abort())
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+
+
 def test_version_switcher_highlighting(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
