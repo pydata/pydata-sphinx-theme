@@ -8,7 +8,7 @@ from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
 from sphinx.transforms.post_transforms import SphinxPostTransform
 
-from .utils import get_theme_options_dict
+from .utils import get_theme_option
 
 
 THEMED_CLASSES = {"only-light", "only-dark", "dark-light"}
@@ -20,9 +20,7 @@ def _get_suffix(app: Sphinx) -> str:
     # have no theme
     if not hasattr(app.builder, "theme"):
         return ""
-    theme_conf_options = app.builder.theme.get_options()
-    theme_options = theme_conf_options | get_theme_options_dict(app)
-    return theme_options.get("dark_mode_image_suffix") or ""
+    return get_theme_option(app, "dark_mode_image_suffix") or ""
 
 
 def _get_dark_uri(env: BuildEnvironment, image: nodes.image, suffix: str) -> str | None:
