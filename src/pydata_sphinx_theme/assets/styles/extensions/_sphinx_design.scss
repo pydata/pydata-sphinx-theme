@@ -215,6 +215,11 @@ html[data-theme="light"] {
       color: var(--pst-color-secondary);
       text-decoration-line: underline;
       text-decoration-thickness: $link-hover-decoration-thickness;
+      text-decoration-skip-ink: none;
+
+      @if $link-underline-offset {
+        text-underline-offset: $link-underline-offset;
+      }
     }
   }
 
