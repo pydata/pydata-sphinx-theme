@@ -1,3 +1,5 @@
+@use "sass:map";
+
 div.versionadded,
 div.versionchanged,
 div.deprecated,
@@ -42,7 +44,7 @@ div.versionchanged {
     // This is a one-off because `--pst-color-link-higher-contrast` works for
     // all of the other admonitions except this one in dark mode.
     a {
-      color: map-deep-get($color-palette, "teal", "300");
+      color: map.get($color-palette, "teal", "300");
     }
   }
 }

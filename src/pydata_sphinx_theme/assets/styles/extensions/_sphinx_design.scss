@@ -75,7 +75,11 @@ $all-colors: map.merge($pst-semantic-colors, $extra-semantic-colors);
   // highlight is used for hover effects on buttons, here we make some fluid scaling
   // to avoid jarring effects -- we create a local variable that we can access
   // later to calculate the text color
-  $highlight-color: color.scale($value, $lightness: -15%, $saturation: 5%);
+  $highlight-color: color.scale(
+    $value,
+    $lightness: -15%,
+    $chroma: if(sass(color.channel($value, "chroma") == 0): 0%; else: 5%)
+  );
 
   --pst-color-#{$name}-highlight: #{$highlight-color};
 
@@ -104,14 +108,8 @@ $all-colors: map.merge($pst-semantic-colors, $extra-semantic-colors);
             // correct mode (light/dark)
             @if string.index($key, "bg") {
               --sd-color-#{$name}-bg: #{$value};
-
-              // create local variable -- needed to calculate the text color
-              $value: check-color($value);
-
               --sd-color-#{$name}-bg-text: #{a11y-combination($value)};
             } @else {
-              $value: check-color($value);
-
               @include create-sd-colors($value, $name);
             }
           }

@@ -131,8 +131,8 @@ def test_version_switcher_highlighting(
         assert entries.count() == 1
         # make sure they're highlighted
         for entry in entries.all():
-            light_mode = "rgb(10, 125, 145)"  # pst-color-primary
-            # dark_mode = "rgb(63, 177, 197)"
+            light_mode = "oklch(0.5431 0.0937 214.37)"  # pst-color-primary
+            # dark_mode = "oklch(0.7049 0.1039 211.49)"
             expect(entry).to_have_css("color", light_mode)
 
     _check_test_site(site_name, site_path, check_version_switcher_highlighting)
@@ -164,13 +164,13 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
 
     def check_colors():
         page.goto(urljoin(url_base, f"playwright_tests/{site_name}/index.html"))
-        primary_color = "rgb(10, 125, 145)"
-        hover_color = "rgb(128, 69, 229)"
+        primary_color = "oklch(0.5431 0.0937 214.37)"
+        hover_color = "oklch(0.5512 0.2268 294.66)"
         spans = {
             "text link": primary_color,
             "cross reference link": primary_color,
-            "inline code": "rgb(145, 37, 131)",
-            "code link": "rgb(8, 93, 108)",  # teal-600, AKA #085d6c
+            "inline code": "oklch(0.4712 0.1764 333.85)",
+            "code link": "oklch(0.4408 0.0751 214.09)",  # teal-600
         }
         for text, color in spans.items():
             el = page.get_by_text(text).first

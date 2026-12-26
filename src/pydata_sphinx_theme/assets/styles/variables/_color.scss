@@ -9,79 +9,69 @@
 @use "sass:meta";
 @use "sass:string";
 
-/**
-* Function to get items from nested maps
-*/
-// @param {Map} $map - Map
-// @param {Arglist} $keys - Keys to fetch
-// @return {*}
-@function map-deep-get($map, $keys...) {
-  @each $key in $keys {
-    $map: map.get($map, $key);
-  }
-
-  @return $map;
-}
-
 /* Assign base colors for the PyData theme */
 $color-palette: (
   // Primary color
   "teal": (
-    "50": #f4fbfc,
-    "100": #e9f6f8,
-    "200": #d0ecf1,
-    "300": #abdde6,
-    "400": #3fb1c5,
-    "500": #0a7d91,
-    "600": #085d6c,
-    "700": #064752,
-    "800": #042c33,
-    "900": #021b1f,
+    "50": oklch(98.31% 0.0075 207.14deg),
+    "100": oklch(96.4% 0.014 207.88deg),
+    "200": oklch(92.42% 0.0302 209.58deg),
+    "300": oklch(86.56% 0.053 209.78deg),
+    "400": oklch(70.49% 0.1039 211.49deg),
+    "500": oklch(54.31% 0.0937 214.37deg),
+    "600": oklch(44.08% 0.0751 214.09deg),
+    "700": oklch(36.65% 0.0615 212.87deg),
+    "800": oklch(27.03% 0.044 212.18deg),
+    "900": oklch(20.45% 0.0326 209.15deg),
   ),
   // Secondary color
   "violet": (
-    "50": #f4eefb,
-    "100": #e0c7ff,
-    "200": #d5b4fd,
-    "300": #b780ff,
-    "400": #9c5ffd,
-    "500": #8045e5,
-    "600": #6432bd,
-    "700": #4b258f,
-    "800": #341a61,
-    "900": #1e0e39,
+    "50": oklch(95.75% 0.0184 306.66deg),
+    "100": oklch(86.87% 0.0806 305.08deg),
+    "200": oklch(82.37% 0.1061 304.85deg),
+    "300": oklch(70.81% 0.1843 301.9deg),
+    "400": oklch(63.13% 0.2243 297.31deg),
+    "500": oklch(55.12% 0.2268 294.66deg),
+    "600": oklch(46.59% 0.2022 293.34deg),
+    "700": oklch(38.22% 0.1629 293.55deg),
+    "800": oklch(29.9% 0.1184 295.02deg),
+    "900": oklch(21.56% 0.0792 296.2deg),
   ),
   // Neutrals
   "gray": (
-    "50": #f9f9fa,
-    "100": #f3f4f5,
-    "200": #e5e7ea,
-    "300": #d1d5da,
-    "400": #9ca4af,
-    "500": #677384,
-    "600": #48566b,
-    "700": #29313d,
-    "800": #222832,
-    "900": #14181e,
+    "50": oklch(98.24% 0.0013 286.38deg),
+    "100": oklch(96.67% 0.0017 247.84deg),
+    "200": oklch(92.73% 0.0046 258.33deg),
+    "300": oklch(87.14% 0.0082 253.86deg),
+    "400": oklch(71.58% 0.0184 256.31deg),
+    "500": oklch(55.16% 0.0302 257.07deg),
+    "600": oklch(44.96% 0.0388 258.35deg),
+    "700": oklch(31.08% 0.0243 258.36deg),
+    "800": oklch(27.54% 0.0205 260.6deg),
+    "900": oklch(20.76% 0.0135 258.37deg),
   ),
   // Accent color
   "pink": (
-    "50": #fcf8fd,
-    "100": #fcf0fa,
-    "200": #f8dff5,
-    "300": #f3c7ee,
-    "400": #e47fd7,
-    "500": #c132af,
-    "600": #912583,
-    "700": #6e1c64,
-    "800": #46123f,
-    "900": #2b0b27,
+    "50": oklch(98.36% 0.0078 319.45deg),
+    "100": oklch(96.74% 0.0183 331.08deg),
+    "200": oklch(93.04% 0.0397 329.73deg),
+    "300": oklch(87.95% 0.0711 329.93deg),
+    "400": oklch(73.59% 0.1643 332deg),
+    "500": oklch(58.01% 0.2206 333.75deg),
+    "600": oklch(47.12% 0.1764 333.85deg),
+    "700": oklch(38.88% 0.1426 333.36deg),
+    "800": oklch(28.86% 0.0991 333.65deg),
+    "900": oklch(21.67% 0.0676 332.82deg),
   ),
-  "foundation": (
-    "white": #ffffff,
-    // gray-900
-    "black": #14181e,
-  ),
+);
+$color-palette: map.merge(
+  $color-palette,
+  (
+    "foundation": (
+      "white": oklch(100% 0 none),
+      "black": map.get($color-palette, "gray", "900"),
+    ),
+  )
 );
 
 :root {
@@ -104,57 +94,57 @@ $min-contrast-ratio-4: 4.5;
 $min-contrast-ratio-3: 3;
 
 // Customize the light and dark text colors for use in our color contrast function.
-$foundation-black: #14181e;
-$foundation-white: #fff;
+$foundation-black: map.get($color-palette, "foundation", "black");
+$foundation-white: map.get($color-palette, "foundation", "white");
 
 // This is a custom - calculated  color between gray 100 and 200 - to reduce
 // the contrast ratio (avoid a jarring effect)
-$base-light-text: #ced6dd;
+$base-light-text: oklch(87.2% 0.013 244.27deg);
 
-// used in sphinx_design - gray 100
-$foundation-light-gray: #f3f4f5;
+// used in sphinx_design
+$foundation-light-gray: map.get($color-palette, "gray", "100");
 
-// used in sphinx_design - gray 700
-$foundation-muted-gray: #29313d;
+// used in sphinx_design
+$foundation-muted-gray: map.get($color-palette, "gray", "700");
 
-// used in sphinx_design - gray 800
-$foundation-dark-gray: #222832;
+// used in sphinx_design
+$foundation-dark-gray: map.get($color-palette, "gray", "800");
 $pst-semantic-colors: (
   "primary": (
-    "light": #{map-deep-get($color-palette, "teal", "500")},
-    "bg-light": #{map-deep-get($color-palette, "teal", "200")},
-    "dark": #{map-deep-get($color-palette, "teal", "400")},
-    "bg-dark": #{map-deep-get($color-palette, "teal", "800")},
+    "light": map.get($color-palette, "teal", "500"),
+    "bg-light": map.get($color-palette, "teal", "200"),
+    "dark": map.get($color-palette, "teal", "400"),
+    "bg-dark": map.get($color-palette, "teal", "800"),
   ),
   "secondary": (
-    "light": #{map-deep-get($color-palette, "violet", "500")},
-    "bg-light": #{map-deep-get($color-palette, "violet", "100")},
-    "dark": #{map-deep-get($color-palette, "violet", "400")},
-    "bg-dark": #{map-deep-get($color-palette, "violet", "800")},
+    "light": map.get($color-palette, "violet", "500"),
+    "bg-light": map.get($color-palette, "violet", "100"),
+    "dark": map.get($color-palette, "violet", "400"),
+    "bg-dark": map.get($color-palette, "violet", "800"),
   ),
   "accent": (
-    "light": #{map-deep-get($color-palette, "pink", "500")},
-    "bg-light": #{map-deep-get($color-palette, "pink", "200")},
-    "dark": #{map-deep-get($color-palette, "pink", "400")},
-    "bg-dark": #{map-deep-get($color-palette, "pink", "800")},
+    "light": map.get($color-palette, "pink", "500"),
+    "bg-light": map.get($color-palette, "pink", "200"),
+    "dark": map.get($color-palette, "pink", "400"),
+    "bg-dark": map.get($color-palette, "pink", "800"),
   ),
   "info": (
-    "light": #276be9,
-    "bg-light": #dce7fc,
-    "dark": #79a3f2,
-    "bg-dark": #06245d,
+    "light": oklch(56.08% 0.2029 261.4deg),
+    "bg-light": oklch(92.6% 0.0309 263.51deg),
+    "dark": oklch(71.79% 0.1248 262.33deg),
+    "bg-dark": oklch(28.05% 0.1081 261.52deg),
   ),
   "warning": (
-    "light": #f66a0a,
-    "bg-light": #f8e3d0,
-    "dark": #ff9245,
-    "bg-dark": #652a02,
+    "light": oklch(68.77% 0.1919 45.61deg),
+    "bg-light": oklch(92.78% 0.0343 64.55deg),
+    "dark": oklch(76.35% 0.1589 52.85deg),
+    "bg-dark": oklch(36.29% 0.0972 47.87deg),
   ),
   "success": (
-    "light": #00843f,
-    "bg-light": #d6ece1,
-    "dark": #5fb488,
-    "bg-dark": #002f17,
+    "light": oklch(53.67% 0.1439 151.17deg),
+    "bg-light": oklch(92.38% 0.0275 164.34deg),
+    "dark": oklch(70.42% 0.1062 159.38deg),
+    "bg-dark": oklch(26.81% 0.0661 155.13deg),
   ),
   // This is based on the warning color
   "attention": (
@@ -164,85 +154,85 @@ $pst-semantic-colors: (
     "bg-dark": var(--pst-color-warning-bg),
   ),
   "danger": (
-    "light": #d72d47,
-    "bg-light": #f9e1e4,
-    "dark": #e78894,
-    "bg-dark": #4e111b,
+    "light": oklch(57.7% 0.2035 18.84deg),
+    "bg-light": oklch(93% 0.0267 9.02deg),
+    "dark": oklch(73.07% 0.1166 12.24deg),
+    "bg-dark": oklch(28.72% 0.0904 15.74deg),
   ),
   "text-base": (
-    "light": #{map-deep-get($color-palette, "gray", "800")},
+    "light": map.get($color-palette, "gray", "800"),
     "dark": $base-light-text,
   ),
   "text-muted": (
-    "light": #{map-deep-get($color-palette, "gray", "600")},
-    "dark": #{map-deep-get($color-palette, "gray", "400")},
+    "light": map.get($color-palette, "gray", "600"),
+    "dark": map.get($color-palette, "gray", "400"),
   ),
   "shadow": (
-    "light": rgba(0, 0, 0, 0.1),
-    "dark": rgba(0, 0, 0, 0.2),
+    "light": oklch(0% 0 none / 10%),
+    "dark": oklch(0% 0 none / 20%),
   ),
   "border": (
-    "light": #{map-deep-get($color-palette, "gray", "300")},
-    "dark": #{map-deep-get($color-palette, "gray", "600")},
+    "light": map.get($color-palette, "gray", "300"),
+    "dark": map.get($color-palette, "gray", "600"),
   ),
   "border-muted": (
-    "light": rgba(23, 23, 26, 0.2),
-    "dark": #{map-deep-get($color-palette, "gray", "700")},
+    "light": oklch(20.59% 0.0059 285.87deg / 20%),
+    "dark": map.get($color-palette, "gray", "700"),
   ),
   "blockquote-notch": (
     // These colors have a contrast ratio > 3.0 against both the background and
     // surface colors that the notch is sandwiched between
-    "light": #{map-deep-get($color-palette, "gray", "500")},
-    "dark": #{map-deep-get($color-palette, "gray", "400")},
+    "light": map.get($color-palette, "gray", "500"),
+    "dark": map.get($color-palette, "gray", "400"),
   ),
   "inline-code": (
-    "light": #{map-deep-get($color-palette, "pink", "600")},
-    "dark": #{map-deep-get($color-palette, "pink", "300")},
+    "light": map.get($color-palette, "pink", "600"),
+    "dark": map.get($color-palette, "pink", "300"),
   ),
   "link-higher-contrast": (
     // teal-600 provides higher contrast than teal-500 (our regular light mode
     // link color) for off-white or non-white backgrounds
-    "light": #{map-deep-get($color-palette, "teal", "600")},
+    "light": map.get($color-palette, "teal", "600"),
     // teal-400 is actually the same color already used for links in dark mode,
     // but it actually works for most of our other dark mode backgrounds
-    "dark": #{map-deep-get($color-palette, "teal", "400")},
+    "dark": map.get($color-palette, "teal", "400"),
   ),
   "target": (
-    "light": #f3cf95,
-    "dark": #675c04,
+    "light": oklch(87.19% 0.0847 79.18deg),
+    "dark": oklch(47.09% 0.0967 101.11deg),
   ),
   "table": (
-    "light": #{map-deep-get($color-palette, "foundation", "black")},
-    "dark": #{map-deep-get($color-palette, "foundation", "white")},
+    "light": map.get($color-palette, "foundation", "black"),
+    "dark": map.get($color-palette, "foundation", "white"),
   ),
   "table-row-hover": (
-    "bg-light": #{map-deep-get($color-palette, "violet", "200")},
-    "bg-dark": #{map-deep-get($color-palette, "violet", "700")},
+    "bg-light": map.get($color-palette, "violet", "200"),
+    "bg-dark": map.get($color-palette, "violet", "700"),
   ),
   "table-inner-border": (
-    "light": #{map-deep-get($color-palette, "gray", "200")},
-    "dark": #364150,
+    "light": map.get($color-palette, "gray", "200"),
+    "dark": oklch(37.17% 0.0297 256.23deg),
   ),
   // DEPTH COLORS - you can see the elevation colours and shades
   // in the Figma file https://www.figma.com/file/rUrrHGhUBBIAAjQ82x6pz9/PyData-Design-system---proposal-for-implementation-(2)?node-id=1492%3A922&t=sQeQZehkOzposYEg-1
   // background: color of the canvas / the furthest back layer
   "background": (
-    "light": #{map-deep-get($color-palette, "foundation", "white")},
-    "dark": #{map-deep-get($color-palette, "foundation", "black")},
+    "light": map.get($color-palette, "foundation", "white"),
+    "dark": map.get($color-palette, "foundation", "black"),
   ),
   // on-background: provides slight contrast against background
   // (by use of shadows in light theme)
   "on-background": (
-    "light": #{map-deep-get($color-palette, "foundation", "white")},
-    "dark": #{map-deep-get($color-palette, "gray", "800")},
+    "light": map.get($color-palette, "foundation", "white"),
+    "dark": map.get($color-palette, "gray", "800"),
   ),
   "surface": (
-    "light": #{map-deep-get($color-palette, "gray", "100")},
-    "dark": #{map-deep-get($color-palette, "gray", "700")},
+    "light": map.get($color-palette, "gray", "100"),
+    "dark": map.get($color-palette, "gray", "700"),
   ),
   // on_surface: object on top of surface object (without shadows)
   "on-surface": (
-    "light": #{map-deep-get($color-palette, "gray", "800")},
+    "light": map.get($color-palette, "gray", "800"),
     "dark": $foundation-light-gray,
   ),
 );
@@ -315,7 +305,7 @@ $pst-semantic-colors: (
     *  which case assume they're already optimized for dark mode).
     */
     .bd-content img:not(.only-dark, .dark-light) {
-      background-color: rgb(255 255 255);
+      background-color: $foundation-white;
       border-radius: 0.25rem;
     }
 

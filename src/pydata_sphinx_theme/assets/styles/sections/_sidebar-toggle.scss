@@ -88,7 +88,7 @@
   }
 
   &::backdrop {
-    background-color: rgb(0 0 0 / 50%);
+    background-color: oklch(0% 0 none / 50%);
   }
 }
 
