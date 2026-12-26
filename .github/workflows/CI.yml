@@ -69,6 +69,13 @@ jobs:
           # the pytest suite only uses chromium (pytest-playwright's default)
           playwright-browser: chromium
 
+      - name: "Restore cache of external requests 🌐"
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/external-requests/chromium
+          key: external-requests-chromium- # latest one saved by a11y.yml
+          enableCrossOsArchive: true
+
       - name: "Run tests"
         shell: bash
         run: |
