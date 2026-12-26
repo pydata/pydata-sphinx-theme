@@ -51,6 +51,12 @@ def setup_logo_path(
         elif isinstance(logo, str) and len(logo) > 0:
             theme_logo["image_relative"][kind] = logo
 
+    # `hasdoc()` in the templates only knows source documents, so flag a link that
+    # targets one of `html_additional_pages` to keep it from being read as a URL.
+    theme_logo["link_is_additional_page"] = (
+        theme_logo.get("link") in app.config.html_additional_pages
+    )
+
     # Update our context logo variables with the new image paths
     context["theme_logo"] = theme_logo
 
