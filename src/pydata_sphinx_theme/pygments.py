@@ -57,39 +57,31 @@ def overwrite_pygments_css(app: Sphinx, exception=None):
     - the light theme prefixed with "[data-theme="light"]"
     - the dark theme prefixed with "[data-theme="dark"]"
 
-    Fallbacks are defined in this function in case the user-requested (or our
-    theme-specified) pygments theme is not available.
+    If the requested style doesn't exist, the default in ``theme.conf`` is used.
     """
-    if exception is not None:
+    # Only HTML builders use this theme and `pygments.css`
+    if exception is not None or app.builder.format != "html":
         return
 
-    assert app.builder
     theme_options = get_theme_options_dict(app)
     warning = partial(maybe_warn, app)
     pygments_styles = list(get_all_styles())
-    fallbacks = dict(light="tango", dark="monokai")
+    defaults = app.builder.theme.get_options()
 
-    for light_or_dark, fallback in fallbacks.items():
-        # make sure our fallbacks work; if not fall(further)back to "default"
-        if fallback not in pygments_styles:
-            fallback = pygments_styles[0]  # should resolve to "default"
-
-        # see if user specified a light/dark pygments theme:
+    for light_or_dark in ("light", "dark"):
         style_key = f"pygments_{light_or_dark}_style"
-        style_name = theme_options.get(style_key, None)
-        # if not, use the one we set in `theme.conf`:
-        if style_name is None and hasattr(app.builder, "theme"):
-            style_name = app.builder.theme.get_options()[style_key]
+        default = defaults[style_key]
+        style_name = theme_options.get(style_key)
+        if style_name is None:
+            style_name = default
 
         # make sure we can load the style
         if style_name not in pygments_styles:
-            # only warn if user asked for a highlight theme that we can't find
-            if style_name is not None:
-                warning(
-                    f"Highlighting style {style_name} not found by pygments, "
-                    f"falling back to {fallback}."
-                )
-            style_name = fallback
+            warning(
+                f"Highlighting style {style_name} not found by pygments, "
+                f"falling back to {default}."
+            )
+            style_name = default
 
         # assign to the appropriate variable
         if light_or_dark == "light":
@@ -99,6 +91,5 @@ def overwrite_pygments_css(app: Sphinx, exception=None):
 
     # re-write pygments.css
     pygments_css = Path(app.builder.outdir) / "_static" / "pygments.css"
-    # Ensure the _static folder exists for all builders
     pygments_css.parent.mkdir(exist_ok=True)
     pygments_css.write_text(get_pygments_stylesheet(light_theme, dark_theme))

@@ -1170,19 +1170,15 @@ def test_math_header_item(sphinx_build_factory, file_regression) -> None:
 @pytest.mark.parametrize(
     ("style_names", "keyword_colors"),
     (
-        pytest.param(("fake_foo", "fake_bar"), ("#204a87", "#66d9ef"), id="fake"),
-        pytest.param(
-            ("a11y-high-contrast-light", "a11y-high-contrast-dark"),
-            ("#6730c5", "#dcc6e0"),
-            id="real",
-        ),
+        pytest.param(("fake_foo", "fake_bar"), ("#6730c5", "#dcc6e0"), id="fake"),
+        pytest.param(("tango", "monokai"), ("#204a87", "#66d9ef"), id="real"),
     ),
 )
 def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -> None:
     """Test that setting color themes works.
 
     NOTE: the expected keyword colors for fake_foo and fake_bar are the colors
-    from the fallback styles (tango and monokai, respectively).
+    from the default styles in ``theme.conf``.
     """
     confoverrides = {
         "html_theme_options": {
@@ -1198,8 +1194,8 @@ def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -
     # see if our warnings worked
     if style_names[0].startswith("fake"):
         assert len(warnings) == 2
-        assert re.search(r"Highlighting style fake_foo.*tango", warnings[0])
-        assert re.search(r"Highlighting style fake_bar.*monokai", warnings[1])
+        assert re.search(r"Highlighting style fake_foo.*contrast-light", warnings[0])
+        assert re.search(r"Highlighting style fake_bar.*contrast-dark", warnings[1])
     else:
         assert warnings == [""]
     # test that the rendered HTML has highlighting spans
