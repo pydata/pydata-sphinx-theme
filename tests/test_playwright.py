@@ -195,11 +195,11 @@ def test_breadcrumb_expansion(
     def check_breadcrumb_expansion():
         # wide viewport width → no truncation
         page.set_viewport_size({"width": 1440, "height": 720})
-        page.goto(urljoin(url_base, "community/topics/config.html"))
-        expect(page.get_by_label("Breadcrumb").get_by_role("list")).to_contain_text(
-            "Update Sphinx configuration during the build"
+        page.goto(
+            urljoin(url_base, f"playwright_tests/{site_name}/hansel/gretel/house.html")
         )
-        el = page.get_by_text("Update Sphinx configuration during the build").nth(1)
+        text = "In the oven with my sister, so hot right now. Soooo. Hotttt."
+        el = page.locator(".bd-header-article").get_by_text(text)
         expect(el).to_have_css("overflow-x", "hidden")
         expect(el).to_have_css("text-overflow", "ellipsis")
         assert not _is_overflowing(el)
@@ -207,7 +207,7 @@ def test_breadcrumb_expansion(
         page.set_viewport_size({"width": 150, "height": 720})
         assert _is_overflowing(el)
 
-        _check_test_site(site_name, site_path, check_breadcrumb_expansion)
+    _check_test_site(site_name, site_path, check_breadcrumb_expansion)
 
 
 def test_search_shortcut_handler_can_be_removed(
