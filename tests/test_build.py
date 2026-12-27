@@ -1,6 +1,8 @@
 """All the tests performed in the pydata-sphinx-theme test suite."""
 
+import importlib
 import re
+import sys
 
 from pathlib import Path
 
@@ -1213,6 +1215,110 @@ def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -
     with open(css) as css_file:
         lines = css_file.readlines()
     assert lines[0].startswith('html[data-theme="light"]')
+    for mode, color in dict(zip(["light", "dark"], keyword_colors)).items():
+        regexp = re.compile(
+            r'html\[data-theme="' + mode + r'"\].*\.k .*color:\s?' + color,
+            re.IGNORECASE,
+        )
+        matches = [regexp.search(line) is not None for line in lines]
+        assert sum(matches) == 1, f"expected {mode}: {color}\n" + "\n".join(lines)
+
+
+@pytest.mark.parametrize(
+    ("style_names", "keyword_colors", "expect_warnings"),
+    (
+        pytest.param(
+            (
+                "pygments.styles.monokai.MonokaiStyle",
+                "pygments.styles.tango.TangoStyle",
+            ),
+            ("#66d9ef", "#204a87"),
+            False,
+            id="builtin-module-class",
+        ),
+        pytest.param(
+            ("custom_pst_style.CustomLightStyle", "custom_pst_style.CustomDarkStyle"),
+            ("#123456", "#654321"),
+            False,
+            id="custom-module-class",
+        ),
+        pytest.param(
+            (
+                "nonexistent_module.MissingStyle",
+                "pygments.styles.monokai.NonexistentStyle",
+            ),
+            ("#204a87", "#66d9ef"),
+            True,
+            id="missing-module-class",
+        ),
+        pytest.param(
+            (".BadStyle", "math.pi"),
+            ("#204a87", "#66d9ef"),
+            True,
+            id="invalid-module-class",
+        ),
+        pytest.param(
+            (".custom.MyStyle", "..BadStyle"),
+            ("#204a87", "#66d9ef"),
+            True,
+            id="relative-module-class",
+        ),
+    ),
+)
+def test_pygments_module_class(
+    sphinx_build_factory,
+    tmp_path: Path,
+    monkeypatch,
+    style_names,
+    keyword_colors,
+    expect_warnings,
+) -> None:
+    """Test specifying Pygments styles with ``module.Class`` syntax."""
+    custom_module = "custom_pst_style"
+    if style_names[0].startswith(f"{custom_module}."):
+        mod_dir = tmp_path / "custom_style_mod"
+        mod_dir.mkdir()
+        (mod_dir / f"{custom_module}.py").write_text(
+            "from pygments.style import Style\n"
+            "from pygments.token import Keyword\n\n"
+            "class CustomLightStyle(Style):\n"
+            "    styles = {Keyword: '#123456'}\n\n"
+            "class CustomDarkStyle(Style):\n"
+            "    styles = {Keyword: '#654321'}\n",
+            encoding="utf-8",
+        )
+        monkeypatch.syspath_prepend(str(mod_dir))
+        sys.modules.pop(custom_module, None)
+        importlib.invalidate_caches()
+
+    confoverrides = {
+        "html_theme_options": {
+            **COMMON_CONF_OVERRIDES,
+            "pygments_light_style": style_names[0],
+            "pygments_dark_style": style_names[1],
+        },
+    }
+    try:
+        sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build(
+            no_warning=False
+        )
+    finally:
+        sys.modules.pop(custom_module, None)
+
+    warnings = sphinx_build.warnings.strip().split("\n")
+    if expect_warnings:
+        assert len(warnings) == 2
+        assert re.search(
+            rf"Highlighting style {re.escape(style_names[0])}.*tango", warnings[0]
+        )
+        assert re.search(
+            rf"Highlighting style {re.escape(style_names[1])}.*monokai", warnings[1]
+        )
+    else:
+        assert warnings == [""]
+
+    css = Path(sphinx_build.outdir) / "_static" / "pygments.css"
+    lines = css.read_text(encoding="utf-8").splitlines()
     for mode, color in dict(zip(["light", "dark"], keyword_colors)).items():
         regexp = re.compile(
             r'html\[data-theme="' + mode + r'"\].*\.k .*color:\s?' + color,

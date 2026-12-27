@@ -8,8 +8,10 @@ from functools import partial
 from pathlib import Path
 
 from pygments.formatters import HtmlFormatter
+from pygments.style import Style
 from pygments.styles import get_all_styles
 from sphinx.application import Sphinx
+from sphinx.highlighting import PygmentsBridge
 
 from .utils import get_theme_options_dict, maybe_warn
 
@@ -22,7 +24,29 @@ def _get_styles(formatter: HtmlFormatter, prefix: str) -> None:
     yield from formatter.get_token_style_defs(prefix)
 
 
-def get_pygments_stylesheet(light_style: str, dark_style: str) -> str:
+def _resolve_style(
+    style_name: str, pygments_styles: list[str]
+) -> str | type[Style] | None:
+    """Resolve a Pygments style name or ``module.Class`` path."""
+    if style_name in pygments_styles:
+        return style_name
+    if (
+        isinstance(style_name, str)
+        and "." in style_name
+        and not style_name.startswith(".")
+    ):
+        try:
+            style = PygmentsBridge("html", style_name).formatter_args["style"]
+        except (ImportError, AttributeError, ValueError):
+            return None
+        if isinstance(style, type) and issubclass(style, Style):
+            return style
+    return None
+
+
+def get_pygments_stylesheet(
+    light_style: str | type[Style], dark_style: str | type[Style]
+) -> str:
     """Generate the theme-specific pygments.css.
 
     There is no way to tell Sphinx how the theme handles modes.
@@ -82,20 +106,25 @@ def overwrite_pygments_css(app: Sphinx, exception=None):
             style_name = app.builder.theme.get_options()[style_key]
 
         # make sure we can load the style
-        if style_name not in pygments_styles:
+        style = (
+            _resolve_style(style_name, pygments_styles)
+            if style_name is not None
+            else None
+        )
+        if style is None:
             # only warn if user asked for a highlight theme that we can't find
             if style_name is not None:
                 warning(
                     f"Highlighting style {style_name} not found by pygments, "
                     f"falling back to {fallback}."
                 )
-            style_name = fallback
+            style = fallback
 
         # assign to the appropriate variable
         if light_or_dark == "light":
-            light_theme = style_name
+            light_theme = style
         else:
-            dark_theme = style_name
+            dark_theme = style
 
     # re-write pygments.css
     pygments_css = Path(app.builder.outdir) / "_static" / "pygments.css"
