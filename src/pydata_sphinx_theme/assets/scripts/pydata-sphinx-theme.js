@@ -634,7 +634,9 @@ function populateVersionSwitcher(data, versionSwitcherBtns) {
     let matchesAndIsPreferred = hasMatchingPreferredEntry && entry.preferred;
     let matchesAndIsFirst =
       !hasMatchingPreferredEntry && !foundMatch && entry.match;
-    if (matchesAndIsPreferred || matchesAndIsFirst) {
+    const selected = matchesAndIsPreferred || matchesAndIsFirst;
+    anchor.setAttribute("aria-selected", String(selected));
+    if (selected) {
       anchor.classList.add("active");
       versionSwitcherBtns.forEach((btn) => {
         btn.innerText = entry.name;

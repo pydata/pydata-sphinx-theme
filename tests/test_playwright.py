@@ -129,6 +129,9 @@ def test_version_switcher_highlighting(
             has_text=active_version_name
         )
         assert entries.count() == 1
+        expect(entries).to_have_attribute("aria-selected", "true")
+        inactive = page.get_by_role("option", include_hidden=True, selected=False)
+        expect(inactive).to_have_attribute("aria-selected", "false")
         # make sure they're highlighted
         for entry in entries.all():
             light_mode = "rgb(10, 125, 145)"  # pst-color-primary
