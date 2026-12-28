@@ -7,6 +7,10 @@ html {
   // Article header is 66% of Header
   --pst-header-height: 3.75rem;
   --pst-header-article-height: calc(var(--pst-header-height) * 2 / 3);
+
+  // Height of everything that sticks to the top of the window, also when the header
+  // has several rows. Kept up to date by JavaScript.
+  --pst-sticky-header-height: var(--pst-header-height);
   --pst-sidebar-secondary: 17rem;
 }
 

@@ -17,9 +17,9 @@ $sidebar-padding-right: 1rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-height: calc(100vh - var(--pst-header-height));
+  max-height: calc(100vh - var(--pst-sticky-header-height));
   position: sticky;
-  top: var(--pst-header-height);
+  top: var(--pst-sticky-header-height);
 
   @include make-col(3);
 

@@ -356,6 +356,21 @@ def test_article_toc_syncing(
     _check_test_site(site_name, site_path, check_toc_syncing)
 
 
+def test_tall_header_covers_nothing(sphinx_build_factory: Callable, page: Page) -> None:
+    """A taller header doesn't cover the top of the sidebar, or a heading you jump to.
+
+    The header stays at the top of the window while the page scrolls below it.
+    """
+    site_path = _build_test_site("sidebars", sphinx_build_factory)
+    page.goto((site_path / "section1/index.html").as_uri())
+    page.locator("#pst-header").evaluate("e => (e.style.height = '150px')")
+
+    # When you scroll down the page, the sidebar stays right below the header
+    expect(page.locator("#pst-primary-sidebar")).to_have_css("top", "150px")
+    # When you follow a link to a heading, it ends up 1rem (16px) below the header
+    expect(page.locator("html")).to_have_css("scroll-padding-top", "166px")
+
+
 # ----------------- Test functions: collapse primary sidebar button --------------------
 class TestCollapseSidebarButton:
     """Group the tests for the collapse sidebar button."""
