@@ -53,11 +53,11 @@ html .jp-RenderedHTMLCommon {
   }
 }
 
-// Code cells and text outputs scroll inside nbsphinx's input and output areas,
-// which hide overflow, so a focus ring drawn outside the cell gets clipped.
-// Draw it inside the cell instead.
+// Code cells and text outputs are in containers that hide overflow, which would
+// clip a focus ring drawn outside the cell. Draw it inside the cell instead.
 .nbinput .input_area,
-.nboutput .output_area {
+.nboutput .output_area,
+div.cell_output .output {
   pre:focus-visible {
     outline-offset: -$focus-ring-width;
   }
@@ -107,12 +107,6 @@ div.nblast.container {
 div.cell_output .output {
   max-width: 100%;
   overflow-x: auto;
-
-  // Because of the overflow rule above, a focus ring drawn outside a text
-  // output gets clipped. Draw it inside the text output instead.
-  pre:focus-visible {
-    outline-offset: -$focus-ring-width;
-  }
 }
 
 .bd-content div.cell_output {
