@@ -774,7 +774,8 @@ def add_collapse_checkboxes(soup: BeautifulSoup) -> None:
         summary = soup.new_tag("summary")
         if toc_link:
             # The chevron has no text, so name it for screen readers
-            summary["aria-label"] = f"Toggle navigation for {toc_link.text}"
+            label = _("Toggle navigation for %(title)s")
+            summary["aria-label"] = label % {"title": toc_link.text}
         span = soup.new_tag(
             "span",
             attrs={
