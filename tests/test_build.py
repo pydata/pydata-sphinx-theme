@@ -299,6 +299,21 @@ def test_logo_external_link(sphinx_build_factory) -> None:
     assert f'href="{test_url}"' in index_str
 
 
+def test_logo_link_to_additional_page(sphinx_build_factory) -> None:
+    """Test that a logo link to one of `html_additional_pages` works on all pages."""
+    confoverrides = {
+        "html_additional_pages": {"extra": "page.html"},
+        "html_theme_options": {"logo": {"link": "extra"}},
+    }
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    for page, href in [
+        ("index.html", "extra.html"),
+        ("section1/index.html", "../extra.html"),
+    ]:
+        logo = sphinx_build.html_tree(page).select_one(".navbar-brand")
+        assert logo["href"] == href
+
+
 def test_logo_external_image(sphinx_build_factory) -> None:
     """Test that the logo link is correct for external URLs."""
     # Test with a specified external logo image source

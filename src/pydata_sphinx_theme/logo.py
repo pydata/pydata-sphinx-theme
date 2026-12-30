@@ -31,7 +31,12 @@ def setup_logo_path(
     # get information from the context "logo_url" for sphinx>=6, "logo" sphinx<6
     pathto = context.get("pathto")
     logo = context.get("logo_url") or context.get("logo")
-    theme_logo = context.get("theme_logo", {})
+    # Copy, as the pages share this dictionary and each needs its own relative links
+    theme_logo = dict(context.get("theme_logo", {}))
+
+    # The template links to documents, but doesn't know about additional pages
+    if theme_logo.get("link") in app.config.html_additional_pages:
+        theme_logo["link"] = pathto(theme_logo["link"])
 
     # Define the final path to logo images in the HTML context
     theme_logo["image_relative"] = {}
