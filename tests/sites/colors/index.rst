@@ -26,3 +26,9 @@ Some text with a |code link|_.
 
 .. |code link| replace:: ``inline code link``
 .. _code link: https://pydata.org
+
+.. MyST puts a span between a link and its code, which standard rST markup can't do either.
+
+.. raw:: html
+
+   <p>Some text with a <a href="https://pydata.org"><span><code>wrapped link</code></span></a>.</p>
