@@ -63,7 +63,7 @@ The PyData Sphinx Theme community has self-assessed the theme manually with the 
 
 PyData Sphinx Theme has not been assessed by a professional auditor.
 
-### Most recent assesment
+### Most recent assessment
 
 The most recent accessibility assessment for PyData Sphinx Theme was conducted in 2024 using Accessibility Insights.
 

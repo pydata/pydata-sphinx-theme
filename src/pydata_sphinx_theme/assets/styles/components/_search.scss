@@ -97,8 +97,13 @@
     svg,
     i,
     input {
-      font-family: var(--pst-font-family-display);
       font-size: var(--pst-font-size-icon);
+    }
+
+    // Only the input text uses the display font. Applying it to the <i> icon
+    // would override the FontAwesome font and render a missing glyph.
+    input {
+      font-family: var(--pst-font-family-display);
     }
   }
 

@@ -4,7 +4,7 @@ In our CI workflow, we use a script to check for any warnings raised by Sphinx t
 
 For example if you get:
 
-```console
+```text
 Unexpected warning: C:\hostedtoolcache\windows\Python\3.9.13\x64\lib\site-packages\pandas\core\frame.py:docstring of pandas.core.frame.DataFrame.groupby:42: WARNING: undefined label: 'groupby.transform'
 ```
 

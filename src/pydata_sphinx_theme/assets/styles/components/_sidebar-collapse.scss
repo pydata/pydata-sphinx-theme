@@ -8,6 +8,13 @@
   }
 
   #pst-collapse-sidebar-button {
+    border: 0; // reset
+    padding: 0; // reset
+    text-align: start; // reset;
+    background-color: transparent;
+    outline-offset: $focus-ring-offset;
+    display: flex;
+
     // Only show this button when there's enough width for both sidebar and main
     // content. Do not show the button in the mobile menu where it would not
     // make any sense.
@@ -15,12 +22,6 @@
       display: none;
     }
 
-    border: 0; // reset
-    padding: 0; // reset
-    text-align: start; // reset;
-    background-color: transparent;
-    outline-offset: $focus-ring-offset;
-    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 0.25rem;
