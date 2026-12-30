@@ -27,61 +27,61 @@
 $color-palette: (
   // Primary color
   "teal": (
-      "50": #f4fbfc,
-      "100": #e9f6f8,
-      "200": #d0ecf1,
-      "300": #abdde6,
-      "400": #3fb1c5,
-      "500": #0a7d91,
-      "600": #085d6c,
-      "700": #064752,
-      "800": #042c33,
-      "900": #021b1f,
-    ),
+    "50": #f4fbfc,
+    "100": #e9f6f8,
+    "200": #d0ecf1,
+    "300": #abdde6,
+    "400": #3fb1c5,
+    "500": #0a7d91,
+    "600": #085d6c,
+    "700": #064752,
+    "800": #042c33,
+    "900": #021b1f,
+  ),
   // Secondary color
   "violet": (
-      "50": #f4eefb,
-      "100": #e0c7ff,
-      "200": #d5b4fd,
-      "300": #b780ff,
-      "400": #9c5ffd,
-      "500": #8045e5,
-      "600": #6432bd,
-      "700": #4b258f,
-      "800": #341a61,
-      "900": #1e0e39,
-    ),
+    "50": #f4eefb,
+    "100": #e0c7ff,
+    "200": #d5b4fd,
+    "300": #b780ff,
+    "400": #9c5ffd,
+    "500": #8045e5,
+    "600": #6432bd,
+    "700": #4b258f,
+    "800": #341a61,
+    "900": #1e0e39,
+  ),
   // Neutrals
   "gray": (
-      "50": #f9f9fa,
-      "100": #f3f4f5,
-      "200": #e5e7ea,
-      "300": #d1d5da,
-      "400": #9ca4af,
-      "500": #677384,
-      "600": #48566b,
-      "700": #29313d,
-      "800": #222832,
-      "900": #14181e,
-    ),
+    "50": #f9f9fa,
+    "100": #f3f4f5,
+    "200": #e5e7ea,
+    "300": #d1d5da,
+    "400": #9ca4af,
+    "500": #677384,
+    "600": #48566b,
+    "700": #29313d,
+    "800": #222832,
+    "900": #14181e,
+  ),
   // Accent color
   "pink": (
-      "50": #fcf8fd,
-      "100": #fcf0fa,
-      "200": #f8dff5,
-      "300": #f3c7ee,
-      "400": #e47fd7,
-      "500": #c132af,
-      "600": #912583,
-      "700": #6e1c64,
-      "800": #46123f,
-      "900": #2b0b27,
-    ),
+    "50": #fcf8fd,
+    "100": #fcf0fa,
+    "200": #f8dff5,
+    "300": #f3c7ee,
+    "400": #e47fd7,
+    "500": #c132af,
+    "600": #912583,
+    "700": #6e1c64,
+    "800": #46123f,
+    "900": #2b0b27,
+  ),
   "foundation": (
     "white": #ffffff,
     // gray-900
     "black": #14181e,
-  )
+  ),
 );
 
 :root {
@@ -158,11 +158,11 @@ $pst-semantic-colors: (
   ),
   // This is based on the warning color
   "attention": (
-      "light": var(--pst-color-warning),
-      "bg-light": var(--pst-color-warning-bg),
-      "dark": var(--pst-color-warning),
-      "bg-dark": var(--pst-color-warning-bg),
-    ),
+    "light": var(--pst-color-warning),
+    "bg-light": var(--pst-color-warning-bg),
+    "dark": var(--pst-color-warning),
+    "bg-dark": var(--pst-color-warning-bg),
+  ),
   "danger": (
     "light": #d72d47,
     "bg-light": #f9e1e4,
@@ -227,24 +227,24 @@ $pst-semantic-colors: (
   // in the Figma file https://www.figma.com/file/rUrrHGhUBBIAAjQ82x6pz9/PyData-Design-system---proposal-for-implementation-(2)?node-id=1492%3A922&t=sQeQZehkOzposYEg-1
   // background: color of the canvas / the furthest back layer
   "background": (
-      "light": #{map-deep-get($color-palette, "foundation", "white")},
-      "dark": #{map-deep-get($color-palette, "foundation", "black")},
-    ),
+    "light": #{map-deep-get($color-palette, "foundation", "white")},
+    "dark": #{map-deep-get($color-palette, "foundation", "black")},
+  ),
   // on-background: provides slight contrast against background
   // (by use of shadows in light theme)
   "on-background": (
-      "light": #{map-deep-get($color-palette, "foundation", "white")},
-      "dark": #{map-deep-get($color-palette, "gray", "800")},
-    ),
+    "light": #{map-deep-get($color-palette, "foundation", "white")},
+    "dark": #{map-deep-get($color-palette, "gray", "800")},
+  ),
   "surface": (
     "light": #{map-deep-get($color-palette, "gray", "100")},
     "dark": #{map-deep-get($color-palette, "gray", "700")},
   ),
   // on_surface: object on top of surface object (without shadows)
   "on-surface": (
-      "light": #{map-deep-get($color-palette, "gray", "800")},
-      "dark": $foundation-light-gray,
-    ),
+    "light": #{map-deep-get($color-palette, "gray", "800")},
+    "dark": $foundation-light-gray,
+  ),
 );
 
 /*******************************************************************************

@@ -1604,6 +1604,33 @@ def test_sidebar_secondary_templates_all_empty(sphinx_build_factory) -> None:
     assert not sphinx_build.html_tree("page1.html").select("div.bd-sidebar-secondary")
 
 
+def test_tables_wrapped_in_scrollable_container(sphinx_build_factory) -> None:
+    """Tables get the bootstrap class and a scrollable wrapper, not docutils classes."""
+    sphinx_build = sphinx_build_factory("translator").build()
+    tables = sphinx_build.html_tree("index.html").select("main table")
+    assert len(tables) == 2
+
+    for table in tables:
+        assert "table" in table["class"]
+        assert "docutils" not in table["class"]
+        assert "align-default" not in table["class"]
+        assert "pst-scrollable-table-container" in table.parent["class"]
+
+    plain, aligned = tables
+    assert "table-right" not in plain["class"]
+    assert "style" not in plain.attrs
+    assert "table-right" in aligned["class"]
+    assert aligned["style"] == "width: 50%"
+
+
+def test_toctree_caption_has_aria_level(sphinx_build_factory) -> None:
+    """Captions are rendered with role="heading", so they need an aria-level."""
+    sphinx_build = sphinx_build_factory("translator").build()
+    caption = sphinx_build.html_tree("index.html").select_one("main p.caption")
+    assert caption["role"] == "heading"
+    assert caption["aria-level"] == "2"
+
+
 def test_dark_mode_images(sphinx_build_factory) -> None:
     """Images with a ``-dark`` variant get a dark mode copy."""
     sphinx_build = sphinx_build_factory("dark_mode_images").build()
@@ -1675,3 +1702,38 @@ def test_dark_mode_images_other_builders(sphinx_build_factory, buildername) -> N
     assert [fig["id"] for fig in figures] == ["fig-plot-light", "fig-plot-dark"]
     for fig in figures:
         assert fig.select("figcaption")[0].get_text(strip=True).startswith("Fig. 1")
+
+
+@pytest.mark.parametrize(
+    ("navbar_persistent", "button_selector"),
+    [
+        (None, ".navbar-header-items button.search-button-field"),
+        (["search-button"], ".navbar-header-items button.search-button"),
+    ],
+)
+def test_search_button_aria_attributes(
+    sphinx_build_factory, navbar_persistent, button_selector
+) -> None:
+    """Search buttons expose aria-keyshortcuts and hide shortcut text from AT."""
+    confoverrides = (
+        {"html_theme_options": {"navbar_persistent": navbar_persistent}}
+        if navbar_persistent is not None
+        else {}
+    )
+    index_html = (
+        sphinx_build_factory("base", confoverrides=confoverrides)
+        .build()
+        .html_tree("index.html")
+    )
+    button = index_html.select_one(button_selector)
+    assert button is not None
+    assert button["aria-keyshortcuts"] == "Control+K"
+    shortcut = button.select_one(".search-button__kbd-shortcut")
+    if shortcut is not None:
+        assert shortcut["aria-hidden"] == "true"
+
+    dialog_shortcut = index_html.select_one(
+        "#pst-search-dialog .search-button__kbd-shortcut"
+    )
+    assert dialog_shortcut is not None
+    assert dialog_shortcut["aria-hidden"] == "true"
