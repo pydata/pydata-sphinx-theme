@@ -78,9 +78,8 @@ $link-hover-decoration-thickness: string.unquote(
     @include link-decoration-hover;
   }
 
-  // TODO: @trallard to add active styles in subsequent PR
   &:active {
-    color: var(--pst-color-link);
+    color: var(--pst-color-link-hover);
   }
 
   // Visited should still be hoverable
@@ -193,7 +192,7 @@ $link-hover-decoration-thickness: string.unquote(
     content: "";
     display: block;
     position: absolute;
-    inset: if($nav, auto 0 0 0, 0);
+    inset: if(sass($nav): auto 0 0 0; else: 0);
 
     @if $nav {
       border-radius: $link-hover-decoration-thickness
@@ -203,11 +202,6 @@ $link-hover-decoration-thickness: string.unquote(
     }
 
     background-color: transparent;
-
-    @if $link-hover-decoration-thickness {
-      bottom: calc(-1 * $link-hover-decoration-thickness);
-      margin: $link-hover-decoration-thickness 0;
-    }
   }
 
   &:hover {
@@ -215,7 +209,7 @@ $link-hover-decoration-thickness: string.unquote(
     text-decoration: none; // override the link-style-hover mixin
     &::before {
       @if $link-hover-decoration-thickness {
-        border-#{if($nav, top, bottom)}: $link-hover-decoration-thickness
+        border-#{if(sass($nav): top; else: bottom)}: $link-hover-decoration-thickness
           solid
           var(--pst-color-secondary);
       }

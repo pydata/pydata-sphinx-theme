@@ -74,6 +74,35 @@ def test_api_parameter_name_selection(
     assert page.evaluate("window.getSelection().toString()") == "value"
 
 
+def test_theme_dropdown_follows_system_color_scheme(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """Keep the dropdown and page theme in sync when the system theme changes."""
+    site_path = _build_test_site("colors", sphinx_build_factory)
+    page.emulate_media(color_scheme="light")
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    root = page.locator("html")
+    dropdown = (
+        page.locator(".dropdown-menu")
+        .filter(has=page.locator('.theme-change-button[data-mode="auto"]'))
+        .first
+    )
+    dark_menu = re.compile(r"\bdropdown-menu-dark\b")
+
+    expect(root).to_have_attribute("data-mode", "auto")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="dark")
+    expect(root).to_have_attribute("data-theme", "dark")
+    expect(dropdown).to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="light")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+
 def test_version_switcher_highlighting(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
@@ -90,6 +119,9 @@ def test_version_switcher_highlighting(
         # version name
         button = page.get_by_role("button").filter(has_text="dev")
         active_version_name = button.get_attribute("data-active-version-name")
+        expect(button).to_have_attribute(
+            "aria-label", f"Documentation version: {active_version_name}"
+        )
 
         # here we do include_hidden, since we are not adding this in the sidebar
         # we should only get one entry
@@ -200,6 +232,39 @@ def test_search_shortcut_handler_can_be_removed(
         expect(dialog).not_to_be_visible()
 
     _check_test_site(site_name, site_path, check_search_shortcut)
+
+
+@pytest.mark.parametrize(
+    ("platform", "expected_shortcut", "expected_modifier"),
+    [
+        ("Linux x86_64", "Control+K", "Ctrl"),
+        ("MacIntel", "Meta+K", "⌘"),
+    ],
+)
+def test_search_button_accessibility(
+    sphinx_build_factory: Callable,
+    page: Page,
+    serve_directory: Callable,
+    platform: str,
+    expected_shortcut: str,
+    expected_modifier: str,
+) -> None:
+    """Search button exposes Search as its accessible name and aria-keyshortcuts."""
+    site_path = _build_test_site("base", sphinx_build_factory)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.add_init_script(
+        f'Object.defineProperty(navigator, "platform", {{get: () => "{platform}"}});'
+    )
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    button = page.locator(".navbar-header-items .search-button-field")
+    shortcut = button.locator(".search-button__kbd-shortcut")
+    modifier = shortcut.locator("kbd.kbd-shortcut__modifier").first
+
+    expect(button).to_have_accessible_name("Search")
+    expect(button).to_have_attribute("aria-keyshortcuts", expected_shortcut)
+    expect(shortcut).to_have_attribute("aria-hidden", "true")
+    expect(modifier).to_have_text(expected_modifier)
 
 
 def test_breadcrumbs_everywhere(

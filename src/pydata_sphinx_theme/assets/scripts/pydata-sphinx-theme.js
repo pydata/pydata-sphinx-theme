@@ -11,17 +11,6 @@ import "../styles/pydata-sphinx-theme.scss";
 var prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 /**
- * set the the body theme to the one specified by the user browser
- *
- * @param {event} e
- */
-function autoTheme(e) {
-  document.documentElement.dataset.theme = prefersDark.matches
-    ? "dark"
-    : "light";
-}
-
-/**
  * Set the theme using the specified mode.
  * It can be one of ["auto", "dark", "light"]
  *
@@ -54,7 +43,7 @@ function setTheme(mode) {
   console.log(`[PST]: Changed to ${mode} mode using the ${theme} theme.`);
 
   // add a listener if set on auto
-  prefersDark.onchange = mode == "auto" ? autoTheme : "";
+  prefersDark.onchange = mode === "auto" ? () => setTheme("auto") : null;
 }
 
 /**
@@ -258,7 +247,7 @@ var useCommandKey =
   navigator.platform.indexOf("Mac") === 0 || navigator.platform === "iPhone";
 
 /**
- * Change the search hint to `meta key` if we are a Mac
+ * Change the search hint to `meta key` if we are a Mac and set aria-keyshortcuts.
  */
 
 var changeSearchShortcutKey = () => {
@@ -268,6 +257,10 @@ var changeSearchShortcutKey = () => {
       (f) => (f.querySelector("kbd.kbd-shortcut__modifier").innerText = "⌘"),
     );
   }
+  const keyShortcut = useCommandKey ? "Meta+K" : "Control+K";
+  document.querySelectorAll(".search-button__button").forEach((btn) => {
+    btn.setAttribute("aria-keyshortcuts", keyShortcut);
+  });
 };
 
 const closeDialogOnBackdropClick = ({
@@ -645,6 +638,7 @@ function populateVersionSwitcher(data, versionSwitcherBtns) {
       anchor.classList.add("active");
       versionSwitcherBtns.forEach((btn) => {
         btn.innerText = entry.name;
+        btn.setAttribute("aria-label", `Documentation version: ${entry.name}`);
         btn.dataset["activeVersionName"] = entry.name;
         btn.dataset["activeVersion"] = entry.version;
       });
