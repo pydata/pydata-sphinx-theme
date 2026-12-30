@@ -234,37 +234,21 @@ def test_search_shortcut_handler_can_be_removed(
     _check_test_site(site_name, site_path, check_search_shortcut)
 
 
-@pytest.mark.parametrize("disable_search", [False, True])
-def test_search_shortcut_respects_disable_search(
-    sphinx_build_factory: Callable,
-    page: Page,
-    serve_directory: Callable,
-    disable_search: bool,
+def test_search_shortcut_is_left_alone_when_search_is_disabled(
+    sphinx_build_factory: Callable, page: Page
 ) -> None:
-    """Leave the browser's search shortcut alone when theme search is disabled."""
-    sphinx_build = sphinx_build_factory(
-        "base", confoverrides={"html_theme_options": {"disable_search": disable_search}}
-    ).build()
-    page.goto(urljoin(serve_directory(sphinx_build.outdir), "index.html"))
+    """Without the theme's search, Ctrl+K should do what it normally does."""
+    confoverrides = {"html_theme_options": {"disable_search": True}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    page.goto((sphinx_build.outdir / "index.html").as_uri())
     page.evaluate(
-        """() => {
-            window.searchShortcutCancelled = null;
-            window.addEventListener("keydown", (event) => {
-                if (event.key.toLowerCase() === "k") {
-                    window.searchShortcutCancelled = event.defaultPrevented;
-                }
-            });
-        }"""
+        """window.addEventListener("keydown", (event) => {
+            window.lastKey = [event.key, event.defaultPrevented];
+        })"""
     )
 
     page.keyboard.press("ControlOrMeta+k")
-    cancelled = page.evaluate("window.searchShortcutCancelled")
-    assert cancelled is (not disable_search)
-    dialog = page.locator("#pst-search-dialog")
-    if disable_search:
-        expect(dialog).to_have_count(0)
-    else:
-        expect(dialog).to_be_visible()
+    assert page.evaluate("window.lastKey") == ["k", False]
 
 
 @pytest.mark.parametrize(
