@@ -97,7 +97,7 @@ This does three things automatically:
 * ``navbar_persistent`` is set to an empty list, so the default search button
   is no longer rendered in the navbar.
 * Sphinx's search tools and index (``searchtools.js``, ``language_data.js``
-  and ``searchindex.js``) are no longer loaded on every page.
+  and ``searchindex.js``) are only loaded on the search page.
 
 .. note::
 

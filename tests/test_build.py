@@ -1569,7 +1569,7 @@ def test_role_main_for_search_highlights(sphinx_build_factory):
 
 @pytest.mark.parametrize("disable_search", [False, True])
 def test_disable_search_skips_search_scripts(sphinx_build_factory, disable_search):
-    """Search scripts and dialog are only rendered unless disable_search is set."""
+    """The search scripts and dialog are left out when disable_search is set."""
     confoverrides = {"html_theme_options": {"disable_search": disable_search}}
     sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
     index = sphinx_build.html_tree("index.html")
