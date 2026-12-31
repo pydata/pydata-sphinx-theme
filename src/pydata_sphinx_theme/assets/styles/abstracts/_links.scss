@@ -164,11 +164,18 @@ $link-hover-decoration-thickness: string.unquote(
       outline: $focus-ring-width solid transparent; // see link-sidebar
     }
 
-    // Forced colors mode drops box-shadow, so draw the notch as a border instead
+    // Forced colors mode drops box-shadow, so draw the notch as a border instead.
+    // It's an overlay, as a border on the link itself would move the text.
     @media (forced-colors: active) {
-      // the mixin is always included inside a rule, so this is not top level
-      // stylelint-disable-next-line no-invalid-position-declaration
-      border-inline-start: $link-hover-decoration-thickness solid LinkText;
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: $link-hover-decoration-thickness solid;
+      }
     }
   }
 }
