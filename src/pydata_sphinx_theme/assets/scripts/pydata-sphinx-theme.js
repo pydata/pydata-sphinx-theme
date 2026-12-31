@@ -334,6 +334,11 @@ var setupSearchAsYouType = () => {
     return;
   }
 
+  // Bail if there is no search dialog, which disable_search removes.
+  if (!document.getElementById("pst-search-dialog")) {
+    return;
+  }
+
   // Bail if the Search class is not available. Search-as-you-type is
   // impossible without that class. layout.html should ensure that
   // searchtools.js loads.
