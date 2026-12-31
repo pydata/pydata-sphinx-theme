@@ -11,17 +11,6 @@ import "../styles/pydata-sphinx-theme.scss";
 var prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 /**
- * set the the body theme to the one specified by the user browser
- *
- * @param {event} e
- */
-function autoTheme(e) {
-  document.documentElement.dataset.theme = prefersDark.matches
-    ? "dark"
-    : "light";
-}
-
-/**
  * Set the theme using the specified mode.
  * It can be one of ["auto", "dark", "light"]
  *
@@ -54,7 +43,7 @@ function setTheme(mode) {
   console.log(`[PST]: Changed to ${mode} mode using the ${theme} theme.`);
 
   // add a listener if set on auto
-  prefersDark.onchange = mode == "auto" ? autoTheme : "";
+  prefersDark.onchange = mode === "auto" ? () => setTheme("auto") : null;
 }
 
 /**
@@ -214,36 +203,36 @@ var toggleSearchField = () => {
 };
 
 /**
- * Add an event listener for toggleSearchField() for Ctrl/Cmd + K
+ * Handle Ctrl/Cmd + K and Escape for the search field.
  */
+function pyDataCtrlKHandler(event) {
+  let input = findSearchInput();
+  // toggle on Ctrl+k or ⌘+k
+  if (
+    // Ignore if shift or alt are pressed
+    !event.shiftKey &&
+    !event.altKey &&
+    // On Mac use ⌘, all other OS use Ctrl
+    (useCommandKey
+      ? event.metaKey && !event.ctrlKey
+      : !event.metaKey && event.ctrlKey) &&
+    // Case-insensitive so the shortcut still works with caps lock
+    /^k$/i.test(event.key)
+  ) {
+    event.preventDefault();
+    toggleSearchField();
+  }
+  // also allow Escape key to hide (but not show) the dynamic search field
+  else if (document.activeElement === input && /Escape/i.test(event.key)) {
+    toggleSearchField();
+    resetSearchAsYouTypeResults();
+  }
+}
+
+window.pyDataCtrlKHandler = pyDataCtrlKHandler;
+
 var addEventListenerForSearchKeyboard = () => {
-  window.addEventListener(
-    "keydown",
-    (event) => {
-      let input = findSearchInput();
-      // toggle on Ctrl+k or ⌘+k
-      if (
-        // Ignore if shift or alt are pressed
-        !event.shiftKey &&
-        !event.altKey &&
-        // On Mac use ⌘, all other OS use Ctrl
-        (useCommandKey
-          ? event.metaKey && !event.ctrlKey
-          : !event.metaKey && event.ctrlKey) &&
-        // Case-insensitive so the shortcut still works with caps lock
-        /^k$/i.test(event.key)
-      ) {
-        event.preventDefault();
-        toggleSearchField();
-      }
-      // also allow Escape key to hide (but not show) the dynamic search field
-      else if (document.activeElement === input && /Escape/i.test(event.key)) {
-        toggleSearchField();
-        resetSearchAsYouTypeResults();
-      }
-    },
-    true,
-  );
+  window.addEventListener("keydown", pyDataCtrlKHandler, true);
 };
 
 /**
@@ -258,7 +247,7 @@ var useCommandKey =
   navigator.platform.indexOf("Mac") === 0 || navigator.platform === "iPhone";
 
 /**
- * Change the search hint to `meta key` if we are a Mac
+ * Change the search hint to `meta key` if we are a Mac and set aria-keyshortcuts.
  */
 
 var changeSearchShortcutKey = () => {
@@ -268,6 +257,10 @@ var changeSearchShortcutKey = () => {
       (f) => (f.querySelector("kbd.kbd-shortcut__modifier").innerText = "⌘"),
     );
   }
+  const keyShortcut = useCommandKey ? "Meta+K" : "Control+K";
+  document.querySelectorAll(".search-button__button").forEach((btn) => {
+    btn.setAttribute("aria-keyshortcuts", keyShortcut);
+  });
 };
 
 const closeDialogOnBackdropClick = ({
@@ -356,7 +349,7 @@ var setupSearchAsYouType = () => {
   );
 
   // Initiate searches whenever the user types stuff in the search modal textbox.
-  searchInput.addEventListener("keyup", () => {
+  function handleSearchInputKeyup() {
     const query = searchInput.value;
 
     // Don't search when there's nothing in the query textbox.
@@ -388,7 +381,8 @@ var setupSearchAsYouType = () => {
       document.querySelector("#search-results").classList.remove("empty");
       timeoutId = null;
     }, delay_ms);
-  });
+  }
+  searchInput.addEventListener("keyup", handleSearchInputKeyup);
 };
 
 // Delete the old search results container (if it exists) and set up a new one.
@@ -419,14 +413,15 @@ var resetSearchAsYouTypeResults = () => {
   results.tabIndex = -1;
   // When focus is on a search result, make sure that pressing Escape closes
   // the search modal.
-  results.addEventListener("keydown", (event) => {
+  function handleSearchResultsKeydown(event) {
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
       toggleSearchField();
       resetSearchAsYouTypeResults();
     }
-  });
+  }
+  results.addEventListener("keydown", handleSearchResultsKeydown);
   // IMPORTANT: The search results container MUST have this exact ID.
   // searchtools.js is hardcoded to populate into the node with this ID.
   results.id = "search-results";
@@ -639,10 +634,13 @@ function populateVersionSwitcher(data, versionSwitcherBtns) {
     let matchesAndIsPreferred = hasMatchingPreferredEntry && entry.preferred;
     let matchesAndIsFirst =
       !hasMatchingPreferredEntry && !foundMatch && entry.match;
-    if (matchesAndIsPreferred || matchesAndIsFirst) {
+    const selected = matchesAndIsPreferred || matchesAndIsFirst;
+    anchor.setAttribute("aria-selected", String(selected));
+    if (selected) {
       anchor.classList.add("active");
       versionSwitcherBtns.forEach((btn) => {
         btn.innerText = entry.name;
+        btn.setAttribute("aria-label", `Documentation version: ${entry.name}`);
         btn.dataset["activeVersionName"] = entry.name;
         btn.dataset["activeVersion"] = entry.version;
       });
@@ -843,25 +841,18 @@ function setupMobileSidebarKeyboardHandlers() {
       event.preventDefault();
       event.stopPropagation();
 
-      // Save focus so we can restore it when the dialog closes
-      const previouslyFocused = document.activeElement;
-
       // When we open the dialog, we cut and paste the nodes and classes from
       // the widescreen sidebar into the dialog
       cutAndPasteNodesAndClasses(sidebar, dialog);
 
       dialog.showModal();
+      toggleButton.setAttribute("aria-expanded", "true");
 
-      // Restore focus when dialog closes
-      dialog.addEventListener(
-        "close",
-        () => {
-          if (previouslyFocused && previouslyFocused.focus) {
-            previouslyFocused.focus();
-          }
-        },
-        { once: true },
-      );
+      // showModal() puts focus on the first control in the drawer, and WebKit
+      // (Safari, every iOS browser) then draws a focus ring around it even
+      // after a tap or click. Focus the drawer itself instead (the dialog has
+      // tabindex="-1" for this): Tab still reaches that first control.
+      dialog.focus();
     });
 
     // Listen for clicks on the backdrop in order to close the dialog
@@ -870,17 +861,50 @@ function setupMobileSidebarKeyboardHandlers() {
     // We have to manually attach the escape key because there's some code in
     // Sphinx's Sphinx_highlight.js that prevents the default behavior of the
     // escape key
-    dialog.addEventListener("keydown", (event) => {
+    function handleSidebarDialogKeydown(event) {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
         dialog.close();
       }
-    });
+    }
+    dialog.addEventListener("keydown", handleSidebarDialogKeydown);
+
+    // The drawer's own animations: the slide and the backdrop's fade.
+    // `subtree` is needed to reach ::backdrop, but it also reaches the
+    // sidebar content inside the dialog, whose animations are not ours to
+    // cancel and may be infinite, so keep only those targeting the dialog.
+    const drawerAnimations = () =>
+      dialog
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.target === dialog);
+
+    // Once the window is wide enough for the sidebar to be a column, the
+    // stylesheet hides the toggle, and an open drawer has nothing left to
+    // show, so close it. Hiding the toggle changes its size, so this runs when
+    // the breakpoint is crossed, not on every resize. The reader did not press
+    // anything, so skip the slide-out: cancel the animations the close
+    // starts, backdrop included.
+    new ResizeObserver(() => {
+      if (dialog.open && getComputedStyle(toggleButton).display === "none") {
+        dialog.close();
+        drawerAnimations().forEach((a) => a.cancel());
+      }
+    }).observe(toggleButton);
 
     // When the dialog is closed, move the nodes (and classes) back to their
-    // original place
-    dialog.addEventListener("close", () => {
+    // original place. Wait for the slide-out and the backdrop's fade to
+    // finish first, or the drawer would empty mid-slide.
+    dialog.addEventListener("close", async () => {
+      toggleButton.setAttribute("aria-expanded", "false");
+
+      await Promise.allSettled(drawerAnimations().map((a) => a.finished));
+
+      // Opened again while we waited: the content belongs in the dialog now.
+      if (dialog.open) {
+        return;
+      }
+
       cutAndPasteNodesAndClasses(dialog, sidebar);
     });
   });
@@ -1102,6 +1126,15 @@ function setupArticleTocSyncing() {
       disableObserver = false;
     }, time);
   }
+
+  // The visitor may scroll on right after clicking a link. Enable the
+  // observer again as soon as they do, instead of waiting for the timeout.
+  function resumeTocObserver() {
+    disableObserver = false;
+  }
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach((eventType) => {
+    window.addEventListener(eventType, resumeTocObserver);
+  });
 
   /**
    * If the provided URL hash fragment (beginning with "#") matches an entry in

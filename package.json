@@ -12,30 +12,31 @@
     "stylelint:files": "stylelint --fix"
   },
   "devDependencies": {
-    "axe-core": "^4.6.3",
-    "css-loader": "^6.8.1",
+    "axe-core": "^4.14.1",
+    "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "dedent": "^0.7.0",
-    "html-webpack-plugin": "^5.0.0",
-    "imports-loader": "^0.8.0",
-    "mini-css-extract-plugin": "^2.7.5",
-    "prettier": "^3.8.3",
+    "dedent": "^1.7.2",
+    "html-webpack-plugin": "^5.6.8",
+    "imports-loader": "^5.0.0",
+    "mini-css-extract-plugin": "^2.10.2",
+    "prettier": "^3.10.2",
     "resolve-url-loader": "^5.0.0",
-    "sass": "^1.59.3",
-    "sass-loader": "^10.3.1",
+    "sass": "^1.109.0",
+    "sass-loader": "^17.1.1",
     "style-loader": "^4.0.0",
-    "stylelint": "^16.26.1",
-    "stylelint-config-standard-scss": "^16.0.0",
-    "stylelint-prettier": "^4.1.0",
-    "terser-webpack-plugin": "^5.4.0",
-    "webpack": "^5.105.1",
-    "webpack-cli": "^5.0.0"
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "stylelint-prettier": "^5.1.0",
+    "terser-webpack-plugin": "^5.6.1",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.3"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-free": "^7.2.0",
-    "@popperjs/core": "^2.11.6",
-    "bootstrap": "^5.2.2",
-    "compare-versions": "^5.0.3",
-    "webpack-bundle-analyzer": "^4.10.2"
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.9",
+    "compare-versions": "^6.1.1",
+    "webpack-bundle-analyzer": "^5.4.3"
   }
 }

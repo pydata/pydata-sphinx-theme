@@ -74,6 +74,35 @@ def test_api_parameter_name_selection(
     assert page.evaluate("window.getSelection().toString()") == "value"
 
 
+def test_theme_dropdown_follows_system_color_scheme(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """Keep the dropdown and page theme in sync when the system theme changes."""
+    site_path = _build_test_site("colors", sphinx_build_factory)
+    page.emulate_media(color_scheme="light")
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    root = page.locator("html")
+    dropdown = (
+        page.locator(".dropdown-menu")
+        .filter(has=page.locator('.theme-change-button[data-mode="auto"]'))
+        .first
+    )
+    dark_menu = re.compile(r"\bdropdown-menu-dark\b")
+
+    expect(root).to_have_attribute("data-mode", "auto")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="dark")
+    expect(root).to_have_attribute("data-theme", "dark")
+    expect(dropdown).to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="light")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+
 def test_version_switcher_highlighting(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
@@ -90,6 +119,9 @@ def test_version_switcher_highlighting(
         # version name
         button = page.get_by_role("button").filter(has_text="dev")
         active_version_name = button.get_attribute("data-active-version-name")
+        expect(button).to_have_attribute(
+            "aria-label", f"Documentation version: {active_version_name}"
+        )
 
         # here we do include_hidden, since we are not adding this in the sidebar
         # we should only get one entry
@@ -97,6 +129,9 @@ def test_version_switcher_highlighting(
             has_text=active_version_name
         )
         assert entries.count() == 1
+        expect(entries).to_have_attribute("aria-selected", "true")
+        inactive = page.get_by_role("option", include_hidden=True, selected=False)
+        expect(inactive).to_have_attribute("aria-selected", "false")
         # make sure they're highlighted
         for entry in entries.all():
             light_mode = "rgb(10, 125, 145)"  # pst-color-primary
@@ -150,6 +185,17 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
     _check_test_site(site_name, site_path, check_colors)
 
 
+def test_notebook_cell_focus_ring(sphinx_build_factory: Callable, page: Page) -> None:
+    """The focus ring is inside notebook cells, as their containers cut off the rest."""
+    site_path = _build_test_site("notebook_cells", sphinx_build_factory)
+    page.goto((site_path / "index.html").as_uri())
+    for text in ("nbsphinx code", "nbsphinx output", "MyST-NB output"):
+        cell = page.get_by_text(text)
+        cell.focus()
+        expect(cell).to_have_css("outline-style", "solid")
+        expect(cell).to_have_css("outline-offset", "-3px")  # as wide as the ring
+
+
 # ------------------------- Test functions: layout & components -----------------------
 
 
@@ -176,6 +222,63 @@ def test_breadcrumb_expansion(
         assert _is_overflowing(el)
 
         _check_test_site(site_name, site_path, check_breadcrumb_expansion)
+
+
+def test_search_shortcut_handler_can_be_removed(
+    sphinx_build_factory: Callable, page: Page, url_base: str
+) -> None:
+    """Sites can remove the theme's search shortcut when using their own search."""
+    site_name = "base"
+    site_path = _build_test_site(site_name, sphinx_build_factory=sphinx_build_factory)
+
+    def check_search_shortcut():
+        page.goto(urljoin(url_base, f"playwright_tests/{site_name}/index.html"))
+        dialog = page.locator("#pst-search-dialog")
+
+        page.keyboard.press("ControlOrMeta+k")
+        expect(dialog).to_be_visible()
+        dialog.evaluate("dialog => dialog.close()")
+
+        page.evaluate(
+            'window.removeEventListener("keydown", window.pyDataCtrlKHandler, true)'
+        )
+        page.keyboard.press("ControlOrMeta+k")
+        expect(dialog).not_to_be_visible()
+
+    _check_test_site(site_name, site_path, check_search_shortcut)
+
+
+@pytest.mark.parametrize(
+    ("platform", "expected_shortcut", "expected_modifier"),
+    [
+        ("Linux x86_64", "Control+K", "Ctrl"),
+        ("MacIntel", "Meta+K", "⌘"),
+    ],
+)
+def test_search_button_accessibility(
+    sphinx_build_factory: Callable,
+    page: Page,
+    serve_directory: Callable,
+    platform: str,
+    expected_shortcut: str,
+    expected_modifier: str,
+) -> None:
+    """Search button exposes Search as its accessible name and aria-keyshortcuts."""
+    site_path = _build_test_site("base", sphinx_build_factory)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.add_init_script(
+        f'Object.defineProperty(navigator, "platform", {{get: () => "{platform}"}});'
+    )
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    button = page.locator(".navbar-header-items .search-button-field")
+    shortcut = button.locator(".search-button__kbd-shortcut")
+    modifier = shortcut.locator("kbd.kbd-shortcut__modifier").first
+
+    expect(button).to_have_accessible_name("Search")
+    expect(button).to_have_attribute("aria-keyshortcuts", expected_shortcut)
+    expect(shortcut).to_have_attribute("aria-hidden", "true")
+    expect(modifier).to_have_text(expected_modifier)
 
 
 def test_breadcrumbs_everywhere(
@@ -234,9 +337,11 @@ def test_article_toc_syncing(
         expect(some_toc_link_with_active).to_have_count(1)
         expect(some_toc_link_with_aria_current).to_have_count(1)
 
-        # After clicking a link, the pydata-sphinx-theme.js script sets a 1
-        # second timeout before processing intersection events again
-        page.wait_for_timeout(1500)
+        # Scroll down about one viewport right away, and check that the TOC
+        # follows instead of staying on the clicked link
+        for _ in range(10):
+            page.mouse.wheel(0, page.viewport_size["height"] / 10)
+        expect(first_toc_link).not_to_have_class(active_re)
 
         # Scroll to the bottom of the page, check that the first TOC entry
         # becomes un-highlighted. For some reason, we have to use page.mouse
@@ -334,6 +439,49 @@ class TestCollapseSidebarButton:
 
         _check_test_site(self.site_name, site_path, check_collapse_expand)
 
+    def test_collapsed_sidebar_opens_as_a_full_drawer(
+        self, sphinx_build_factory: Callable, page: Page, url_base: str
+    ) -> None:
+        """A sidebar collapsed on a wide window must still open as a full drawer."""
+        site_path = _build_test_site(
+            self.site_name, sphinx_build_factory=sphinx_build_factory
+        )
+        assert site_path is not None
+
+        def check_drawer_is_not_squeezed():
+            page.set_viewport_size({"width": 1200, "height": 900})
+            page.goto(
+                urljoin(
+                    url_base, f"playwright_tests/{self.site_name}/section1/index.html"
+                )
+            )
+            page.wait_for_load_state("load")
+
+            button = page.locator("#pst-collapse-sidebar-button")
+            button.click()
+            expect(button).to_have_attribute("aria-expanded", "false")
+
+            page.set_viewport_size({"width": 800, "height": 900})
+            page.get_by_role("button", name="Site navigation").click()
+
+            dialog = page.locator("#pst-primary-sidebar-modal")
+            expect(dialog).to_be_visible()
+            expect(dialog).to_have_class(re.compile(r"\bpst-squeeze\b"))
+
+            box = dialog.bounding_box()
+            assert box is not None
+            # 75% of the viewport, capped at 350px: the drawer width, not 4rem
+            assert box["width"] == pytest.approx(350, abs=1)
+
+            # The navigation is readable, not hidden as it is in the squeezed column
+            nav_link = dialog.locator(".bd-links a").first
+            expect(nav_link).to_be_visible()
+            assert (
+                nav_link.evaluate("el => getComputedStyle(el).visibility") == "visible"
+            )
+
+        _check_test_site(self.site_name, site_path, check_drawer_is_not_squeezed)
+
     def test_collapse_sidebar_button_not_in_mobile(
         self, sphinx_build_factory: Callable, page: Page, url_base: str
     ) -> None:
@@ -402,3 +550,249 @@ class TestCollapseSidebarButton:
             expect(button).not_to_be_attached()
 
         _check_test_site(self.site_name, site_path, check_no_collapse_sidebar_button)
+
+
+@pytest.mark.parametrize(
+    ("toggle_name", "dialog_id"),
+    [
+        ("Site navigation", "pst-primary-sidebar-modal"),
+        ("On this page", "pst-secondary-sidebar-modal"),
+    ],
+)
+def test_drawer_opens_with_focus_on_the_drawer_itself(
+    sphinx_build_factory: Callable,
+    page: Page,
+    url_base: str,
+    toggle_name: str,
+    dialog_id: str,
+) -> None:
+    """Opening a drawer must not land focus on one of its controls.
+
+    WebKit draws a focus ring on the control that showModal() focuses, even
+    after a click. Chromium does not, so this checks where focus lands rather
+    than whether a ring is drawn.
+    """
+    site_name = "sidebars"
+    site_path = _build_test_site(site_name, sphinx_build_factory=sphinx_build_factory)
+    assert site_path is not None
+
+    def check_focus_on_dialog():
+        page.set_viewport_size({"width": 800, "height": 900})
+        page.goto(
+            urljoin(url_base, f"playwright_tests/{site_name}/section1/index.html")
+        )
+        page.wait_for_load_state("load")
+
+        dialog = page.locator(f"#{dialog_id}")
+        toggle = page.get_by_role("button", name=toggle_name)
+
+        toggle.click()
+        expect(dialog).to_be_visible()
+        expect(dialog).to_be_focused()
+        assert dialog.evaluate("el => getComputedStyle(el).outlineStyle") == "none"
+
+        # A keyboard user still gets into the drawer with one Tab
+        page.keyboard.press("Tab")
+        assert dialog.evaluate(
+            "el => el.contains(document.activeElement) && el !== document.activeElement"
+        )
+
+        page.keyboard.press("Escape")
+        expect(dialog).not_to_be_visible()
+        expect(toggle).to_be_focused()
+
+    _check_test_site(site_name, site_path, check_focus_on_dialog)
+
+
+# ----------------- Test functions: mobile sidebar drawers -----------------------------
+# Below both breakpoints both sidebars are drawers; between them, only the secondary.
+NARROW_VIEWPORT = {"width": 800, "height": 900}
+MEDIUM_VIEWPORT = {"width": 1100, "height": 900}
+WIDE_VIEWPORT = {"width": 1300, "height": 900}
+
+
+class TestSidebarDrawers:
+    """Group the tests for the narrow-screen sidebar drawers."""
+
+    site_name = "sidebars"
+    page_path = "section1/index.html"
+
+    def _open(self, page: Page, url_base: str, viewport: dict) -> None:
+        """Load the test page at `viewport`, with both sidebars present."""
+        page.set_viewport_size(viewport)
+        page.goto(
+            urljoin(url_base, f"playwright_tests/{self.site_name}/{self.page_path}")
+        )
+        page.wait_for_load_state("load")
+
+    @pytest.mark.parametrize(
+        ("sidebar_id", "toggle_name", "parked"),
+        [
+            ("pst-primary-sidebar", "Site navigation", "-100%"),
+            ("pst-secondary-sidebar", "On this page", "100%"),
+        ],
+    )
+    def test_drawer_slides_and_holds_the_page(
+        self,
+        sphinx_build_factory: Callable,
+        page: Page,
+        url_base: str,
+        sidebar_id: str,
+        toggle_name: str,
+        parked: str,
+    ) -> None:
+        """The dialog the reader sees is what slides; the page behind holds still."""
+        site_path = _build_test_site(
+            self.site_name, sphinx_build_factory=sphinx_build_factory
+        )
+        assert site_path is not None
+
+        def check_dialog_slides():
+            self._open(page, url_base, NARROW_VIEWPORT)
+
+            sidebar = page.locator(f"#{sidebar_id}")
+            dialog = page.locator(f"#{sidebar_id}-modal")
+
+            # Parked off its own edge, and it is the dialog that moves
+            assert dialog.evaluate("el => getComputedStyle(el).translate") == parked
+            assert "translate" in dialog.evaluate(
+                "el => getComputedStyle(el).transitionProperty"
+            )
+            assert "margin" not in sidebar.evaluate(
+                "el => getComputedStyle(el).transitionProperty"
+            )
+
+            def wait_for_translate(value: str) -> None:
+                page.wait_for_function(
+                    "([id, value]) => getComputedStyle(document.getElementById(id))"
+                    ".translate === value",
+                    arg=[f"{sidebar_id}-modal", value],
+                )
+
+            page.get_by_role("button", name=toggle_name).click()
+            expect(dialog).to_be_visible()
+            wait_for_translate("0px")
+
+            # The page behind does not scroll while the drawer is open
+            assert (
+                page.evaluate(
+                    "() => getComputedStyle(document.documentElement).overflow"
+                )
+                == "hidden"
+            )
+
+            page.keyboard.press("Escape")
+
+            # The content stays in the drawer until it has finished leaving
+            expect(dialog).not_to_be_visible()
+            expect(sidebar.locator("> *").first).to_be_attached()
+            assert dialog.locator("> *").count() == 0
+            wait_for_translate(parked)
+            assert (
+                page.evaluate(
+                    "() => getComputedStyle(document.documentElement).overflow"
+                )
+                != "hidden"
+            )
+
+        _check_test_site(self.site_name, site_path, check_dialog_slides)
+
+    @pytest.mark.parametrize(
+        ("sidebar_id", "toggle_name", "parked", "crossed_viewport"),
+        [
+            ("pst-primary-sidebar", "Site navigation", "-100%", MEDIUM_VIEWPORT),
+            ("pst-secondary-sidebar", "On this page", "100%", WIDE_VIEWPORT),
+        ],
+    )
+    def test_drawer_closes_when_its_breakpoint_is_crossed(
+        self,
+        sphinx_build_factory: Callable,
+        page: Page,
+        url_base: str,
+        sidebar_id: str,
+        toggle_name: str,
+        parked: str,
+        crossed_viewport: dict,
+    ) -> None:
+        """Widening past a sidebar's breakpoint must close its open drawer."""
+        site_path = _build_test_site(
+            self.site_name, sphinx_build_factory=sphinx_build_factory
+        )
+        assert site_path is not None
+
+        def check_drawer_closed_after_flip():
+            self._open(page, url_base, NARROW_VIEWPORT)
+
+            sidebar = page.locator(f"#{sidebar_id}")
+            dialog = page.locator(f"#{sidebar_id}-modal")
+
+            page.get_by_role("button", name=toggle_name).click()
+            expect(dialog).to_be_visible()
+            assert sidebar.locator("> *").count() == 0
+
+            page.set_viewport_size(crossed_viewport)
+
+            # This close is not animated: the drawer must already be parked
+            page.wait_for_function(
+                f"""() => !document.getElementById("{sidebar_id}-modal").open"""
+            )
+
+            # Filtered to what a reader can see: Chromium reports a display
+            # transition as the dialog leaves the top layer, drawing nothing
+            visible_animations = dialog.evaluate(
+                """el => el.getAnimations({ subtree: true })
+                    .map((a) => a.transitionProperty)
+                    .filter((name) => ["translate", "opacity"].includes(name))"""
+            )
+            assert visible_animations == []
+
+            assert dialog.evaluate("el => getComputedStyle(el).translate") == parked
+
+            # The drawer has left the top layer, so no backdrop remains
+            assert dialog.evaluate("el => el.matches(':modal')") is False
+
+            # Wait on the sidebar filling up: the nodes move back on `close`
+            expect(sidebar.locator("> *").first).to_be_attached()
+            expect(sidebar).to_be_visible()
+
+            # The page is no longer inert behind a modal
+            header_link = page.locator(".bd-header a[href]").first
+            header_link.focus()
+            expect(header_link).to_be_focused()
+
+        _check_test_site(self.site_name, site_path, check_drawer_closed_after_flip)
+
+    def test_drawer_toggles_report_their_state(
+        self, sphinx_build_factory: Callable, page: Page, url_base: str
+    ) -> None:
+        """Each toggle must name the drawer it controls and say whether it is open."""
+        site_path = _build_test_site(
+            self.site_name, sphinx_build_factory=sphinx_build_factory
+        )
+        assert site_path is not None
+
+        def check_toggle_state():
+            self._open(page, url_base, NARROW_VIEWPORT)
+
+            for toggle_name, sidebar_id in [
+                ("Site navigation", "pst-primary-sidebar"),
+                ("On this page", "pst-secondary-sidebar"),
+            ]:
+                toggle = page.get_by_role("button", name=toggle_name)
+                expect(toggle).to_have_attribute("aria-controls", f"{sidebar_id}-modal")
+                expect(toggle).to_have_attribute("aria-expanded", "false")
+
+                toggle.click()
+                expect(toggle).to_have_attribute("aria-expanded", "true")
+
+                page.keyboard.press("Escape")
+                expect(toggle).to_have_attribute("aria-expanded", "false")
+
+            # By class: above the breakpoint the button is hidden and has no role
+            primary_toggle = page.locator("button.primary-toggle")
+            primary_toggle.click()
+            expect(primary_toggle).to_have_attribute("aria-expanded", "true")
+            page.set_viewport_size(MEDIUM_VIEWPORT)
+            expect(primary_toggle).to_have_attribute("aria-expanded", "false")
+
+        _check_test_site(self.site_name, site_path, check_toggle_state)

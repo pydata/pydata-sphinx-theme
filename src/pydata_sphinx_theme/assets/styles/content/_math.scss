@@ -35,6 +35,12 @@ div.math {
     font-size: 1em;
   }
 
+  // sphinx.ext.imgmath puts the equation number and image in a paragraph
+  > p {
+    flex-grow: 1;
+    text-align: center;
+  }
+
   // The math container
   mjx-container {
     flex-grow: 1;
