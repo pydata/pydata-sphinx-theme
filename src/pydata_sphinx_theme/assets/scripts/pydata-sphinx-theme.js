@@ -11,17 +11,6 @@ import "../styles/pydata-sphinx-theme.scss";
 var prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 /**
- * set the the body theme to the one specified by the user browser
- *
- * @param {event} e
- */
-function autoTheme(e) {
-  document.documentElement.dataset.theme = prefersDark.matches
-    ? "dark"
-    : "light";
-}
-
-/**
  * Set the theme using the specified mode.
  * It can be one of ["auto", "dark", "light"]
  *
@@ -54,7 +43,7 @@ function setTheme(mode) {
   console.log(`[PST]: Changed to ${mode} mode using the ${theme} theme.`);
 
   // add a listener if set on auto
-  prefersDark.onchange = mode == "auto" ? autoTheme : "";
+  prefersDark.onchange = mode === "auto" ? () => setTheme("auto") : null;
 }
 
 /**
@@ -217,6 +206,10 @@ var toggleSearchField = () => {
  * Handle Ctrl/Cmd + K and Escape for the search field.
  */
 function pyDataCtrlKHandler(event) {
+  // Leave the shortcut to the browser or add-ons when theme search is disabled.
+  if (!document.getElementById("pst-search-dialog")) {
+    return;
+  }
   let input = findSearchInput();
   // toggle on Ctrl+k or ⌘+k
   if (
@@ -258,7 +251,7 @@ var useCommandKey =
   navigator.platform.indexOf("Mac") === 0 || navigator.platform === "iPhone";
 
 /**
- * Change the search hint to `meta key` if we are a Mac
+ * Change the search hint to `meta key` if we are a Mac and set aria-keyshortcuts.
  */
 
 var changeSearchShortcutKey = () => {
@@ -268,6 +261,10 @@ var changeSearchShortcutKey = () => {
       (f) => (f.querySelector("kbd.kbd-shortcut__modifier").innerText = "⌘"),
     );
   }
+  const keyShortcut = useCommandKey ? "Meta+K" : "Control+K";
+  document.querySelectorAll(".search-button__button").forEach((btn) => {
+    btn.setAttribute("aria-keyshortcuts", keyShortcut);
+  });
 };
 
 const closeDialogOnBackdropClick = ({
@@ -334,6 +331,11 @@ var setupSearchAsYouType = () => {
   // search/ under the dirhtml builder), where searchtools.js owns the
   // #search-results container.
   if (!DOCUMENTATION_OPTIONS.search_as_you_type) {
+    return;
+  }
+
+  // Bail if there is no search dialog, which disable_search removes.
+  if (!document.getElementById("pst-search-dialog")) {
     return;
   }
 
@@ -641,7 +643,9 @@ function populateVersionSwitcher(data, versionSwitcherBtns) {
     let matchesAndIsPreferred = hasMatchingPreferredEntry && entry.preferred;
     let matchesAndIsFirst =
       !hasMatchingPreferredEntry && !foundMatch && entry.match;
-    if (matchesAndIsPreferred || matchesAndIsFirst) {
+    const selected = matchesAndIsPreferred || matchesAndIsFirst;
+    anchor.setAttribute("aria-selected", String(selected));
+    if (selected) {
       anchor.classList.add("active");
       versionSwitcherBtns.forEach((btn) => {
         btn.innerText = entry.name;
