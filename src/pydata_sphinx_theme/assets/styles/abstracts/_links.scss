@@ -132,7 +132,10 @@ $link-hover-decoration-thickness: string.unquote(
 
   &:focus-visible {
     box-shadow: $focus-ring-box-shadow;
-    outline: none;
+
+    // Forced colors mode drops box-shadow, but makes this outline visible
+    outline: $focus-ring-width solid transparent;
+    outline-offset: 0; // Chromium's default of 1px puts it partly under the sidebar edge
     z-index: 10; // keep focus ring on top (prevent the link-sidebar-current notch from lying on top of the ring)
   }
 }
@@ -158,7 +161,21 @@ $link-hover-decoration-thickness: string.unquote(
 
     &:focus-visible {
       box-shadow: $notch-shadow, $focus-ring-box-shadow;
-      outline: none;
+      outline: $focus-ring-width solid transparent; // see link-sidebar
+    }
+
+    // Forced colors mode drops box-shadow, so draw the notch as a border instead.
+    // It's an overlay, as a border on the link itself would move the text.
+    @media (forced-colors: active) {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: $link-hover-decoration-thickness solid;
+      }
     }
   }
 }
