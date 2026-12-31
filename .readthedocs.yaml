@@ -15,6 +15,19 @@ build:
     - libasound2t64
     - libdbus-glib-1-2
   jobs:
+    # Merge main into pull requests ("external" versions) before building them, like
+    # GitHub Actions does. Published versions (latest, stable, tags) are left as is.
+    # Workaround for https://github.com/readthedocs/readthedocs.org/issues/6958
+    #
+    # --no-commit keeps the commit hash, as Read the Docs reports the result to the
+    # checked out commit, which must be one that GitHub knows about.
+    # Workaround for https://github.com/readthedocs/readthedocs.org/issues/13543
+    post_checkout:
+      - |
+        if [ "$READTHEDOCS_VERSION_TYPE" = "external" ]; then
+          git fetch --unshallow origin main &&
+          git -c user.name=docs -c user.email=docs@localhost merge --no-commit FETCH_HEAD
+        fi
     # build the gallery of themes before building the doc
     post_install:
       - pip install playwright
