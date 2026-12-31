@@ -248,6 +248,23 @@ def test_search_shortcut_handler_can_be_removed(
     _check_test_site(site_name, site_path, check_search_shortcut)
 
 
+def test_search_shortcut_is_left_alone_when_search_is_disabled(
+    sphinx_build_factory: Callable, page: Page
+) -> None:
+    """Without the theme's search, Ctrl+K should do what it normally does."""
+    confoverrides = {"html_theme_options": {"disable_search": True}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    page.goto((sphinx_build.outdir / "index.html").as_uri())
+    page.evaluate(
+        """window.addEventListener("keydown", (event) => {
+            window.lastKey = [event.key, event.defaultPrevented];
+        })"""
+    )
+
+    page.keyboard.press("ControlOrMeta+k")
+    assert page.evaluate("window.lastKey") == ["k", False]
+
+
 @pytest.mark.parametrize(
     ("platform", "expected_shortcut", "expected_modifier"),
     [

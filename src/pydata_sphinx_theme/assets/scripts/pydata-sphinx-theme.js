@@ -206,6 +206,10 @@ var toggleSearchField = () => {
  * Handle Ctrl/Cmd + K and Escape for the search field.
  */
 function pyDataCtrlKHandler(event) {
+  // Leave the shortcut to the browser or add-ons when theme search is disabled.
+  if (!document.getElementById("pst-search-dialog")) {
+    return;
+  }
   let input = findSearchInput();
   // toggle on Ctrl+k or ⌘+k
   if (
