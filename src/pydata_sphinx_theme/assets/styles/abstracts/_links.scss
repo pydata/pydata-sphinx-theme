@@ -132,7 +132,10 @@ $link-hover-decoration-thickness: string.unquote(
 
   &:focus-visible {
     box-shadow: $focus-ring-box-shadow;
-    outline: none;
+
+    // Forced colors mode drops box-shadow, but makes this outline visible
+    outline: $focus-ring-width solid transparent;
+    outline-offset: 0; // Chromium's default of 1px puts it partly under the sidebar edge
     z-index: 10; // keep focus ring on top (prevent the link-sidebar-current notch from lying on top of the ring)
   }
 }
@@ -158,20 +161,14 @@ $link-hover-decoration-thickness: string.unquote(
 
     &:focus-visible {
       box-shadow: $notch-shadow, $focus-ring-box-shadow;
-      outline: none;
+      outline: $focus-ring-width solid transparent; // see link-sidebar
     }
 
-    // Forced colors mode drops box-shadow, which removes both the notch and,
-    // because the outline is turned off above, the focus ring. Redraw them
-    // with a border and an outline, which forced colors keeps.
+    // Forced colors mode drops box-shadow, so draw the notch as a border instead
     @media (forced-colors: active) {
       // the mixin is always included inside a rule, so this is not top level
       // stylelint-disable-next-line no-invalid-position-declaration
       border-inline-start: $link-hover-decoration-thickness solid LinkText;
-
-      &:focus-visible {
-        outline: $focus-ring-width solid Highlight;
-      }
     }
   }
 }
