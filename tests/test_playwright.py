@@ -129,6 +129,9 @@ def test_version_switcher_highlighting(
             has_text=active_version_name
         )
         assert entries.count() == 1
+        expect(entries).to_have_attribute("aria-selected", "true")
+        inactive = page.get_by_role("option", include_hidden=True, selected=False)
+        expect(inactive).to_have_attribute("aria-selected", "false")
         # make sure they're highlighted
         for entry in entries.all():
             light_mode = "rgb(10, 125, 145)"  # pst-color-primary
@@ -180,6 +183,17 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
                 expect(el).to_have_css("color", hover_color)
 
     _check_test_site(site_name, site_path, check_colors)
+
+
+def test_notebook_cell_focus_ring(sphinx_build_factory: Callable, page: Page) -> None:
+    """The focus ring is inside notebook cells, as their containers cut off the rest."""
+    site_path = _build_test_site("notebook_cells", sphinx_build_factory)
+    page.goto((site_path / "index.html").as_uri())
+    for text in ("nbsphinx code", "nbsphinx output", "MyST-NB output"):
+        cell = page.get_by_text(text)
+        cell.focus()
+        expect(cell).to_have_css("outline-style", "solid")
+        expect(cell).to_have_css("outline-offset", "-3px")  # as wide as the ring
 
 
 # ------------------------- Test functions: layout & components -----------------------
