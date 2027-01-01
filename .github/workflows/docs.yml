@@ -98,7 +98,12 @@ jobs:
           docs_dir="${DOCS_DIR}"
           mkdir -p $docs_dir/site
           cp -r docs/examples/kitchen-sink/* $docs_dir/site/
-          echo 'html_theme = "pydata_sphinx_theme"' > $docs_dir/site/conf.py
+          # a favicon and a description avoid complaints that aren't about the theme
+          cat > $docs_dir/site/conf.py << 'EOF'
+          html_theme = "pydata_sphinx_theme"
+          html_favicon = "../../docs/_static/logo.svg"
+          rst_prolog = ".. meta::\n   :description: Test site for Lighthouse audits"
+          EOF
 
           # build docs without checking for warnings
           python -Im tox run -e docs-no-checks
