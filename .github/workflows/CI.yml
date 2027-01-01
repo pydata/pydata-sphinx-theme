@@ -55,6 +55,7 @@ jobs:
             # Sphinx HEAD
             sphinx-version: "dev"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - name: "Checkout repository 🛎"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -103,6 +104,7 @@ jobs:
     name: "check coverage"
     needs: run-pytest
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # avoid running this on schedule, releases, workflow_call, or workflow_dispatch
     if: github.event_name != 'schedule' && github.event_name != 'release' && github.event_name != 'workflow_call' && github.event_name != 'workflow_dispatch'
     permissions:

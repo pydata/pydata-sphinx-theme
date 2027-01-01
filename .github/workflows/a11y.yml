@@ -41,6 +41,7 @@ jobs:
         os: ["ubuntu-latest", "ubuntu-22.04", "macos-15"]
         browser: ["firefox", "chromium"]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - name: "Checkout repository 🛎"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -59,6 +59,9 @@ extensions = [
 
 jupyterlite_config = "jupyterlite_config.json"
 
+# seconds per notebook cell, there is no limit by default and CI has hung for hours
+nbsphinx_timeout = 120
+
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
 
