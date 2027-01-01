@@ -26,17 +26,19 @@ def test_theme_loaded_as_extension(sphinx_build_factory) -> None:
 
 
 def test_gettext_builder(sphinx_build_factory) -> None:
-    """Non-HTML builders (gettext) have no builder.theme, #2402."""
+    """Non-HTML builders (gettext) have no theme, so website code is skipped, #2402."""
+    # the missing logo would give a warning in an HTML build
     sphinx_build = sphinx_build_factory(
         "base",
         buildername="gettext",
         confoverrides={
             "extensions": ["pydata_sphinx_theme"],
-            "html_theme_options": {"shorten_urls": True},
+            "html_theme_options": {"logo": {"image_light": "missing.png"}},
         },
     )
-    sphinx_build.build(no_warning=False)
+    sphinx_build.build(no_warning=True)
     assert (sphinx_build.outdir / "index.pot").exists()
+    assert not (sphinx_build.outdir / "_static").exists()
 
 
 def test_build_html(sphinx_build_factory, file_regression) -> None:
@@ -1160,6 +1162,56 @@ def test_dont_shorten_link(sphinx_build_factory, file_regression) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("theme", "logo_text"),
+    [
+        ("derived_conf", "PyData Tests"),
+        ("derived_toml", "Derived logo"),
+    ],
+)
+@pytest.mark.parametrize("site_overrides", [False, True])
+def test_derived_theme_defaults(
+    sphinx_build_factory, theme, logo_text, site_overrides
+) -> None:
+    """A theme that inherits from ours can change defaults, and sites override it."""
+    # would warn if the derived theme's `check_switcher` was ignored
+    options = {"switcher": {"json_url": "missing.json", "version_match": "1"}}
+    if site_overrides:
+        logo_text = "Site logo"
+        options |= {
+            "back_to_top_button": True,
+            "github_url": None,
+            "logo": {"text": logo_text},
+            "shorten_urls": True,
+            "show_prev_next": True,
+            "use_edit_page_button": False,
+        }
+    sphinx_build = sphinx_build_factory(
+        "derived_theme",
+        confoverrides={"html_theme": theme, "html_theme_options": options},
+    ).build()
+
+    index = sphinx_build.html_tree("index.html")
+    link_text = index.select_one("article a.external").text
+    assert (link_text == "example/docs#1") is site_overrides
+    assert bool(index.select("#pst-back-to-top")) is site_overrides
+    assert bool(index.select(".navbar-icon-links")) is not site_overrides
+    assert bool(index.select(".prev-next-footer")) is site_overrides
+    assert bool(index.select(".editthispage")) is not site_overrides
+    assert logo_text in index.select_one(".logo__title").text
+    if site_overrides:
+        # the whole dictionary is replaced, not merged
+        assert not index.select("a[href='https://derived.example']")
+
+
+def test_option_declared_as_none(sphinx_build_factory) -> None:
+    """None is a declared value, so it isn't replaced by the theme's default."""
+    sphinx_build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": {"pygments_light_style": None}}
+    ).build(no_warning=False)
+    assert "Highlighting style None not found" in sphinx_build.warnings
+
+
 def test_math_header_item(sphinx_build_factory, file_regression) -> None:
     """Regression test for math items in a header title."""
     sphinx_build = sphinx_build_factory("base").build()
@@ -1170,19 +1222,15 @@ def test_math_header_item(sphinx_build_factory, file_regression) -> None:
 @pytest.mark.parametrize(
     ("style_names", "keyword_colors"),
     (
-        pytest.param(("fake_foo", "fake_bar"), ("#204a87", "#66d9ef"), id="fake"),
-        pytest.param(
-            ("a11y-high-contrast-light", "a11y-high-contrast-dark"),
-            ("#6730c5", "#dcc6e0"),
-            id="real",
-        ),
+        pytest.param(("fake_foo", "fake_bar"), ("#6730c5", "#dcc6e0"), id="fake"),
+        pytest.param(("tango", "monokai"), ("#204a87", "#66d9ef"), id="real"),
     ),
 )
 def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -> None:
     """Test that setting color themes works.
 
     NOTE: the expected keyword colors for fake_foo and fake_bar are the colors
-    from the fallback styles (tango and monokai, respectively).
+    from the theme's default styles, as set in ``theme.conf``.
     """
     confoverrides = {
         "html_theme_options": {
@@ -1198,8 +1246,12 @@ def test_pygments_fallbacks(sphinx_build_factory, style_names, keyword_colors) -
     # see if our warnings worked
     if style_names[0].startswith("fake"):
         assert len(warnings) == 2
-        assert re.search(r"Highlighting style fake_foo.*tango", warnings[0])
-        assert re.search(r"Highlighting style fake_bar.*monokai", warnings[1])
+        assert re.search(
+            r"Highlighting style fake_foo.*a11y-high-contrast-light", warnings[0]
+        )
+        assert re.search(
+            r"Highlighting style fake_bar.*a11y-high-contrast-dark", warnings[1]
+        )
     else:
         assert warnings == [""]
     # test that the rendered HTML has highlighting spans

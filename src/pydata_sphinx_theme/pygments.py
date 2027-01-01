@@ -11,7 +11,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.styles import get_all_styles
 from sphinx.application import Sphinx
 
-from .utils import get_theme_options_dict, maybe_warn
+from .utils import get_theme_option, maybe_warn
 
 
 def _get_styles(formatter: HtmlFormatter, prefix: str) -> None:
@@ -57,38 +57,27 @@ def overwrite_pygments_css(app: Sphinx, exception=None):
     - the light theme prefixed with "[data-theme="light"]"
     - the dark theme prefixed with "[data-theme="dark"]"
 
-    Fallbacks are defined in this function in case the user-requested (or our
-    theme-specified) pygments theme is not available.
+    If a site asks for a style that isn't available, the theme's default is used.
     """
-    if exception is not None:
+    # Non-HTML builders (e.g. latex, linkcheck) don't use the theme
+    if exception is not None or app.builder.format != "html":
         return
 
     assert app.builder
-    theme_options = get_theme_options_dict(app)
     warning = partial(maybe_warn, app)
     pygments_styles = list(get_all_styles())
-    fallbacks = dict(light="tango", dark="monokai")
 
-    for light_or_dark, fallback in fallbacks.items():
-        # make sure our fallbacks work; if not fall(further)back to "default"
-        if fallback not in pygments_styles:
-            fallback = pygments_styles[0]  # should resolve to "default"
-
-        # see if user specified a light/dark pygments theme:
-        style_key = f"pygments_{light_or_dark}_style"
-        style_name = theme_options.get(style_key, None)
-        # if not, use the one we set in `theme.conf`:
-        if style_name is None and hasattr(app.builder, "theme"):
-            style_name = app.builder.theme.get_options()[style_key]
+    for light_or_dark in ("light", "dark"):
+        option = f"pygments_{light_or_dark}_style"
+        style_name = get_theme_option(app, option)
 
         # make sure we can load the style
         if style_name not in pygments_styles:
-            # only warn if user asked for a highlight theme that we can't find
-            if style_name is not None:
-                warning(
-                    f"Highlighting style {style_name} not found by pygments, "
-                    f"falling back to {fallback}."
-                )
+            fallback = app.builder.theme.get_options()[option]
+            warning(
+                f"Highlighting style {style_name} not found by pygments, "
+                f"falling back to {fallback}."
+            )
             style_name = fallback
 
         # assign to the appropriate variable

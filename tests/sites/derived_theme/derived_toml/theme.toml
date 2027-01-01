@@ -1,0 +1,12 @@
+[theme]
+inherit = "pydata_sphinx_theme"
+
+[options]
+back_to_top_button = false
+check_switcher = false
+github_url = "https://github.com/pydata"
+shorten_urls = false
+show_prev_next = false
+use_edit_page_button = true
+# theme.conf can't hold a dictionary
+logo = { text = "Derived logo", link = "https://derived.example" }
