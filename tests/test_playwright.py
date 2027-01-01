@@ -174,6 +174,7 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
             "cross reference link": primary_color,
             "inline code": "rgb(145, 37, 131)",
             "code link": "rgb(8, 93, 108)",  # teal-600, AKA #085d6c
+            "wrapped link": "rgb(8, 93, 108)",
         }
         for text, color in spans.items():
             el = page.get_by_text(text).first
