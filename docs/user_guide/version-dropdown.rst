@@ -75,6 +75,31 @@ Here is an example JSON file:
         }
     ]
 
+The same file may instead be a dictionary with a ``versions`` key holding that
+list. A top-level ``preferred`` key then names the one stable version, which is
+useful when every version of the docs should pick up the change without editing
+each version's ``conf.py``:
+
+.. code:: json
+
+    {
+        "preferred": "2.1",
+        "versions": [
+            {
+                "name": "v2.1 (stable)",
+                "version": "2.1",
+                "url": "https://mysite.org/en/2.1/"
+            },
+            {
+                "version": "2.0",
+                "url": "https://mysite.org/en/2.0/"
+            }
+        ]
+    }
+
+A list is unchanged. ``preferred`` on an individual entry still works, and a
+top-level ``preferred`` replaces those entry flags.
+
 See the discussion of ``switcher['json_url']`` (below) for options of where to
 save the JSON file.
 
