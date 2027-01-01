@@ -53,16 +53,14 @@ classifiers = [
 
 [project.optional-dependencies]
 doc = [
-  "astroid>=3,!=4.0.3", # fix for sphinx.autoapi and read the docs, should be reverted at a later date - see issue #2125
   "numpydoc",
-  "linkify-it-py", # for link shortening
   "rich",
   "sphinxext-rediraffe",
   # TODO: unpin sphinx-sitemap once a solution is offered for https://github.com/jdillard/sphinx-sitemap/issues/109
   "sphinx-sitemap<2.7.0",
-  "sphinx-autoapi==3.6.1",
+  "sphinx-autoapi>=3.6.1",
   # For examples section
-  "myst-parser",
+  "myst-parser[linkify]", # linkify turns plain URLs into links
   "ablog>=0.11.8",
   "jupyter_sphinx",
   "pandas",
@@ -101,7 +99,7 @@ test = [
   # playwright is pinned so that CI's browser cache stays correct: each
   # playwright version requires specific browser versions, and the cache key
   # is a hash of this file. Bumped by Dependabot.
-  "playwright==1.64.1",
+  "playwright==1.65.3",
   "typing-extensions",
 ]
 a11y = ["pydata-sphinx-theme[test]"]

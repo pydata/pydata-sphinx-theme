@@ -53,6 +53,16 @@ html .jp-RenderedHTMLCommon {
   }
 }
 
+// Code cells and text outputs are in containers that hide overflow, which would
+// clip a focus ring drawn outside the cell. Draw it inside the cell instead.
+.nbinput .input_area,
+.nboutput .output_area,
+div.cell_output .output {
+  pre:focus-visible {
+    outline-offset: -$focus-ring-width;
+  }
+}
+
 // Add extra padding to the final item in an nbsphinx container
 div.nblast.container {
   margin-bottom: 1rem;

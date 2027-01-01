@@ -78,9 +78,8 @@ $link-hover-decoration-thickness: string.unquote(
     @include link-decoration-hover;
   }
 
-  // TODO: @trallard to add active styles in subsequent PR
   &:active {
-    color: var(--pst-color-link);
+    color: var(--pst-color-link-hover);
   }
 
   // Visited should still be hoverable
@@ -133,7 +132,10 @@ $link-hover-decoration-thickness: string.unquote(
 
   &:focus-visible {
     box-shadow: $focus-ring-box-shadow;
-    outline: none;
+
+    // Forced colors mode drops box-shadow, but makes this outline visible
+    outline: $focus-ring-width solid transparent;
+    outline-offset: 0; // Chromium's default of 1px puts it partly under the sidebar edge
     z-index: 10; // keep focus ring on top (prevent the link-sidebar-current notch from lying on top of the ring)
   }
 }
@@ -159,7 +161,21 @@ $link-hover-decoration-thickness: string.unquote(
 
     &:focus-visible {
       box-shadow: $notch-shadow, $focus-ring-box-shadow;
-      outline: none;
+      outline: $focus-ring-width solid transparent; // see link-sidebar
+    }
+
+    // Forced colors mode drops box-shadow, so draw the notch as a border instead.
+    // It's an overlay, as a border on the link itself would move the text.
+    @media (forced-colors: active) {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: $link-hover-decoration-thickness solid;
+      }
     }
   }
 }
@@ -193,7 +209,7 @@ $link-hover-decoration-thickness: string.unquote(
     content: "";
     display: block;
     position: absolute;
-    inset: if($nav, auto 0 0 0, 0);
+    inset: if(sass($nav): auto 0 0 0; else: 0);
 
     @if $nav {
       border-radius: $link-hover-decoration-thickness
@@ -203,11 +219,6 @@ $link-hover-decoration-thickness: string.unquote(
     }
 
     background-color: transparent;
-
-    @if $link-hover-decoration-thickness {
-      bottom: calc(-1 * $link-hover-decoration-thickness);
-      margin: $link-hover-decoration-thickness 0;
-    }
   }
 
   &:hover {
@@ -215,7 +226,7 @@ $link-hover-decoration-thickness: string.unquote(
     text-decoration: none; // override the link-style-hover mixin
     &::before {
       @if $link-hover-decoration-thickness {
-        border-#{if($nav, top, bottom)}: $link-hover-decoration-thickness
+        border-#{if(sass($nav): top; else: bottom)}: $link-hover-decoration-thickness
           solid
           var(--pst-color-secondary);
       }

@@ -36,7 +36,7 @@ def _is_overflowing(element):
     directly compare the rendered clientWidth to the scrollWidth required to display the
     text.
     """
-    return element.evaluate("e => e.clientWidth < e.scrollWidth", element)
+    return element.evaluate("e => e.clientWidth < e.scrollWidth")
 
 
 def _build_test_site(site_name: str, sphinx_build_factory: Callable) -> None:
@@ -74,6 +74,35 @@ def test_api_parameter_name_selection(
     assert page.evaluate("window.getSelection().toString()") == "value"
 
 
+def test_theme_dropdown_follows_system_color_scheme(
+    sphinx_build_factory: Callable, page: Page, serve_directory: Callable
+) -> None:
+    """Keep the dropdown and page theme in sync when the system theme changes."""
+    site_path = _build_test_site("colors", sphinx_build_factory)
+    page.emulate_media(color_scheme="light")
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    root = page.locator("html")
+    dropdown = (
+        page.locator(".dropdown-menu")
+        .filter(has=page.locator('.theme-change-button[data-mode="auto"]'))
+        .first
+    )
+    dark_menu = re.compile(r"\bdropdown-menu-dark\b")
+
+    expect(root).to_have_attribute("data-mode", "auto")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="dark")
+    expect(root).to_have_attribute("data-theme", "dark")
+    expect(dropdown).to_have_class(dark_menu)
+
+    page.emulate_media(color_scheme="light")
+    expect(root).to_have_attribute("data-theme", "light")
+    expect(dropdown).not_to_have_class(dark_menu)
+
+
 def test_version_switcher_highlighting(
     sphinx_build_factory: Callable, page: Page, url_base: str
 ) -> None:
@@ -90,6 +119,9 @@ def test_version_switcher_highlighting(
         # version name
         button = page.get_by_role("button").filter(has_text="dev")
         active_version_name = button.get_attribute("data-active-version-name")
+        expect(button).to_have_attribute(
+            "aria-label", f"Documentation version: {active_version_name}"
+        )
 
         # here we do include_hidden, since we are not adding this in the sidebar
         # we should only get one entry
@@ -97,6 +129,9 @@ def test_version_switcher_highlighting(
             has_text=active_version_name
         )
         assert entries.count() == 1
+        expect(entries).to_have_attribute("aria-selected", "true")
+        inactive = page.get_by_role("option", include_hidden=True, selected=False)
+        expect(inactive).to_have_attribute("aria-selected", "false")
         # make sure they're highlighted
         for entry in entries.all():
             light_mode = "rgb(10, 125, 145)"  # pst-color-primary
@@ -150,6 +185,17 @@ def test_colors(sphinx_build_factory: Callable, page: Page, url_base: str) -> No
     _check_test_site(site_name, site_path, check_colors)
 
 
+def test_notebook_cell_focus_ring(sphinx_build_factory: Callable, page: Page) -> None:
+    """The focus ring is inside notebook cells, as their containers cut off the rest."""
+    site_path = _build_test_site("notebook_cells", sphinx_build_factory)
+    page.goto((site_path / "index.html").as_uri())
+    for text in ("nbsphinx code", "nbsphinx output", "MyST-NB output"):
+        cell = page.get_by_text(text)
+        cell.focus()
+        expect(cell).to_have_css("outline-style", "solid")
+        expect(cell).to_have_css("outline-offset", "-3px")  # as wide as the ring
+
+
 # ------------------------- Test functions: layout & components -----------------------
 
 
@@ -200,6 +246,56 @@ def test_search_shortcut_handler_can_be_removed(
         expect(dialog).not_to_be_visible()
 
     _check_test_site(site_name, site_path, check_search_shortcut)
+
+
+def test_search_shortcut_is_left_alone_when_search_is_disabled(
+    sphinx_build_factory: Callable, page: Page
+) -> None:
+    """Without the theme's search, Ctrl+K should do what it normally does."""
+    confoverrides = {"html_theme_options": {"disable_search": True}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    page.goto((sphinx_build.outdir / "index.html").as_uri())
+    page.evaluate(
+        """window.addEventListener("keydown", (event) => {
+            window.lastKey = [event.key, event.defaultPrevented];
+        })"""
+    )
+
+    page.keyboard.press("ControlOrMeta+k")
+    assert page.evaluate("window.lastKey") == ["k", False]
+
+
+@pytest.mark.parametrize(
+    ("platform", "expected_shortcut", "expected_modifier"),
+    [
+        ("Linux x86_64", "Control+K", "Ctrl"),
+        ("MacIntel", "Meta+K", "⌘"),
+    ],
+)
+def test_search_button_accessibility(
+    sphinx_build_factory: Callable,
+    page: Page,
+    serve_directory: Callable,
+    platform: str,
+    expected_shortcut: str,
+    expected_modifier: str,
+) -> None:
+    """Search button exposes Search as its accessible name and aria-keyshortcuts."""
+    site_path = _build_test_site("base", sphinx_build_factory)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.add_init_script(
+        f'Object.defineProperty(navigator, "platform", {{get: () => "{platform}"}});'
+    )
+    page.goto(urljoin(serve_directory(site_path), "index.html"))
+
+    button = page.locator(".navbar-header-items .search-button-field")
+    shortcut = button.locator(".search-button__kbd-shortcut")
+    modifier = shortcut.locator("kbd.kbd-shortcut__modifier").first
+
+    expect(button).to_have_accessible_name("Search")
+    expect(button).to_have_attribute("aria-keyshortcuts", expected_shortcut)
+    expect(shortcut).to_have_attribute("aria-hidden", "true")
+    expect(modifier).to_have_text(expected_modifier)
 
 
 def test_breadcrumbs_everywhere(

@@ -18,6 +18,6 @@ To instead run it on all files, use this command:
 ```console
 $ pre-commit run --all-files
 
-# Alternatively
+$ # Alternatively
 $ pre-commit run -a
 ```
