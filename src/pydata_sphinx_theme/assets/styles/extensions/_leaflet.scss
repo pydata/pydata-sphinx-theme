@@ -5,10 +5,12 @@
  */
 
 /**
- * avoid border override from pydata-sphinx-theme
- * minimal selctor to get the priority
+ * avoid the dark mode image background, border and padding from pydata-sphinx-theme
+ * on every image drawn in the map panes (tiles, image overlays, markers, shadows)
+ * minimal selector to get the priority
  */
-html[data-theme="dark"] .bd-content img.leaflet-tile.leaflet-tile-loaded {
+html[data-theme="dark"] .bd-content .leaflet-container .leaflet-pane img {
+  background-color: transparent;
   border-radius: 0;
   padding: 0;
 }
