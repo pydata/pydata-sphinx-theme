@@ -444,6 +444,9 @@ By default, it has the following templates:
       # ...
     }
 
+To move the default section navigation to the right, set ``html_sidebars = {"**": []}`` and add ``sidebar-nav-bs`` to ``secondary_sidebar_items``.
+The theme omits section navigation on pages outside a section, such as the home page and search results.
+
 To learn how to further customize or remove the secondary sidebar, please check :doc:`page-toc`.
 
 .. _layout-article-footer:

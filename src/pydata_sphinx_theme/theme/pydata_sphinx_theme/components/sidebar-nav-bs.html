@@ -1,4 +1,5 @@
 {# Displays the TOC-subtree for pages nested under the currently active top-level TOCtree element. #}
+{%- if not suppress_sidebar_toctree(includehidden=theme_sidebar_includehidden | tobool) %}
 {% set show_nav_level = meta['html_theme.show_nav_level'] if (meta is defined and meta is not none and 'html_theme.show_nav_level' in meta) else theme_show_nav_level %}
 <nav class="bd-docs-nav bd-links"
      aria-label="{{ _('Section Navigation') }}">
@@ -15,3 +16,4 @@
     -}}
   </div>
 </nav>
+{%- endif %}
