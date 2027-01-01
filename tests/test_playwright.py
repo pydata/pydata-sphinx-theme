@@ -36,7 +36,7 @@ def _is_overflowing(element):
     directly compare the rendered clientWidth to the scrollWidth required to display the
     text.
     """
-    return element.evaluate("e => e.clientWidth < e.scrollWidth", element)
+    return element.evaluate("e => e.clientWidth < e.scrollWidth")
 
 
 def _build_test_site(site_name: str, sphinx_build_factory: Callable) -> None:
