@@ -177,3 +177,8 @@ msgstr ""
 #: src/pydata_sphinx_theme/theme/pydata_sphinx_theme/sections/header.html:3
 msgid "Site navigation"
 msgstr ""
+
+#: src/pydata_sphinx_theme/toctree.py:777
+#, python-format
+msgid "Toggle navigation for %(title)s"
+msgstr ""
