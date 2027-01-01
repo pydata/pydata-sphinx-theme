@@ -126,7 +126,16 @@ in a few different ways:
   <https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-html_static_path>`_
   for more information but do so knowing that we do not support this use case.
 
-By default, the theme is testing the :code:`.json` file provided and outputs warnings in the Sphinx build. If this test breaks the pipeline of your docs, the test can be disabled by configuring the :code:`check_switcher` parameter in :code:`conf.py`:
+By default, the theme checks the JSON file at ``switcher['json_url']`` when the Sphinx build starts:
+
+- If ``json_url`` is a ``http(s)`` URL, the theme downloads and checks the file **as currently published at that URL**.
+  It does not look at a copy of the file in your local checkout (for example, one in ``_static``),
+  so a fix to ``switcher.json`` only affects this check once it has been deployed.
+- Otherwise ``json_url`` is read as a path relative to your Sphinx source directory.
+- If the file cannot be read, or if an entry has no ``"url"`` or ``"version"`` key, the theme emits a warning.
+- If the file is not valid JSON, the build stops with an error.
+
+If this check breaks the pipeline of your docs, it can be disabled by configuring the :code:`check_switcher` parameter in :code:`conf.py`:
 
 .. code-block:: python
 
