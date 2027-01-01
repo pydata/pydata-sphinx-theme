@@ -5,9 +5,6 @@ ci:
   autofix_prs: true
   autoupdate_commit_msg: "[pre-commit.ci] pre-commit autoupdate hooks"
   autoupdate_schedule: monthly
-  skip:
-    - prettier
-    - stylelint
 
 repos:
   - repo: "https://github.com/astral-sh/ruff-pre-commit"
@@ -44,20 +41,19 @@ repos:
     hooks:
       - id: remove-metadata
 
-  - repo: local
+  - repo: https://github.com/thibaudcolas/pre-commit-stylelint
+    rev: v18.2.0
+    hooks:
+      - id: stylelint
+        args: [--fix]
+        additional_dependencies:
+          - stylelint@18.2.0
+          - stylelint-config-standard-scss@18.0.0
+
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.3
     hooks:
       - id: prettier
-        name: prettier
-        entry: 'npm run prettier:files'
-        language: system
-        types_or: [json, ts, tsx, javascript, jsx, css, scss]
-        exclude: .+\.html|webpack\.config\.js|tests/test_a11y/|\.ipynb$
-
-      - id: stylelint
-        name: stylelint
-        entry: 'npm run stylelint:files'
-        language: system
-        types: [scss]
 
   - repo: "https://github.com/pre-commit/pre-commit-hooks"
     rev: v6.0.0
