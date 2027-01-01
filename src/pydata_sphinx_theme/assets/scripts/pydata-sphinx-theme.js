@@ -796,9 +796,17 @@ async function fetchAndUseVersions() {
     // TODO: remove the `if(data)` once the `return null` is fixed within fetchVersionSwitcherJSON.
     // We don't really want the switcher and warning bar to silently not work.
     if (data) {
-      populateVersionSwitcher(data, versionSwitcherBtns);
+      // A list is the version entries. A dictionary holds them under
+      // `versions` and may set `preferred` once for every docs version.
+      const versions = Array.isArray(data) ? data : data.versions;
+      if (versions && !Array.isArray(data) && data.preferred != null) {
+        versions.forEach((entry) => {
+          entry.preferred = entry.version == data.preferred;
+        });
+      }
+      populateVersionSwitcher(versions, versionSwitcherBtns);
       if (wantsWarningBanner) {
-        showVersionWarningBanner(data);
+        showVersionWarningBanner(versions);
       }
     }
   }

@@ -28,6 +28,38 @@ from . import (
 __version__ = "0.27.0dev0"
 
 
+def normalize_switcher_versions(content):
+    """Return the version entries from a switcher JSON document.
+
+    A list is the version entries themselves (the historical format). A
+    dictionary must contain those entries under ``versions`` and may set
+    ``preferred`` once, for every version of the docs, instead of on one entry.
+
+    :param content: parsed JSON (a list of entries, or a dict)
+    :returns: list of version entries
+    """
+    if isinstance(content, list):
+        return content
+    if not isinstance(content, dict) or not isinstance(content.get("versions"), list):
+        return content
+
+    versions = content["versions"]
+    preferred = content.get("preferred")
+    if preferred is None:
+        return versions
+
+    # One top-level value, so it cannot be set on more than one entry.
+    normalized = []
+    for entry in versions:
+        entry = dict(entry)
+        if entry.get("version") == preferred:
+            entry["preferred"] = True
+        else:
+            entry.pop("preferred", None)
+        normalized.append(entry)
+    return normalized
+
+
 def update_config(app):
     """Update config with new default values and handle deprecated keys."""
     # By the time `builder-inited` happens, `app.builder.theme_options` already exists.
@@ -101,7 +133,7 @@ def update_config(app):
         else:
             # check that the json file is not illformed,
             # throw a warning if the file is ill formed and an error if it's not json
-            switcher_content = json.loads(content)
+            switcher_content = normalize_switcher_versions(json.loads(content))
             missing_url = any(["url" not in e for e in switcher_content])
             missing_version = any(["version" not in e for e in switcher_content])
             if missing_url or missing_version:
