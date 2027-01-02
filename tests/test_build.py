@@ -1567,6 +1567,26 @@ def test_role_main_for_search_highlights(sphinx_build_factory):
     assert sphinx_build.html_tree("index.html").select_one('[role="main"]')
 
 
+@pytest.mark.parametrize("disable_search", [False, True])
+def test_disable_search_skips_search_scripts(sphinx_build_factory, disable_search):
+    """The search scripts and dialog are left out when disable_search is set."""
+    confoverrides = {"html_theme_options": {"disable_search": disable_search}}
+    sphinx_build = sphinx_build_factory("base", confoverrides=confoverrides).build()
+    index = sphinx_build.html_tree("index.html")
+    scripts = {script["src"].split("?")[0] for script in index.select("script[src]")}
+    search_scripts = {
+        "_static/searchtools.js",
+        "_static/language_data.js",
+        "searchindex.js",
+    }
+    if disable_search:
+        assert search_scripts.isdisjoint(scripts)
+        assert not index.select("#pst-search-dialog")
+    else:
+        assert search_scripts <= scripts
+        assert index.select("#pst-search-dialog")
+
+
 def test_sidebar_secondary_templates_all_empty(sphinx_build_factory) -> None:
     """Test that the secondary sidebar is removed if all templates are empty."""
     confoverrides = {
@@ -1721,3 +1741,38 @@ def test_is_rtl_kbd_group(sphinx_build_factory, is_rtl) -> None:
         assert groups[0].text == "Ctrl+C"
     else:
         assert groups == []
+
+
+@pytest.mark.parametrize(
+    ("navbar_persistent", "button_selector"),
+    [
+        (None, ".navbar-header-items button.search-button-field"),
+        (["search-button"], ".navbar-header-items button.search-button"),
+    ],
+)
+def test_search_button_aria_attributes(
+    sphinx_build_factory, navbar_persistent, button_selector
+) -> None:
+    """Search buttons expose aria-keyshortcuts and hide shortcut text from AT."""
+    confoverrides = (
+        {"html_theme_options": {"navbar_persistent": navbar_persistent}}
+        if navbar_persistent is not None
+        else {}
+    )
+    index_html = (
+        sphinx_build_factory("base", confoverrides=confoverrides)
+        .build()
+        .html_tree("index.html")
+    )
+    button = index_html.select_one(button_selector)
+    assert button is not None
+    assert button["aria-keyshortcuts"] == "Control+K"
+    shortcut = button.select_one(".search-button__kbd-shortcut")
+    if shortcut is not None:
+        assert shortcut["aria-hidden"] == "true"
+
+    dialog_shortcut = index_html.select_one(
+        "#pst-search-dialog .search-button__kbd-shortcut"
+    )
+    assert dialog_shortcut is not None
+    assert dialog_shortcut["aria-hidden"] == "true"
