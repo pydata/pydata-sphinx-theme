@@ -34,7 +34,7 @@ $sidebar-padding-right: 1rem;
 
   // Borders padding and whitespace
   padding: $sidebar-padding-right;
-  border-right: 1px solid var(--pst-color-border);
+  border-inline-end: 1px solid var(--pst-color-border);
   background-color: var(--pst-color-background);
   overflow: hidden auto;
   font-size: var(--pst-sidebar-font-size-mobile);
@@ -53,7 +53,7 @@ $sidebar-padding-right: 1rem;
   }
 
   &.no-sidebar {
-    border-right: 0;
+    border-inline-end: 0;
   }
 
   &.hide-on-wide {
@@ -133,7 +133,7 @@ $sidebar-padding-right: 1rem;
 
   .list-caption {
     list-style: none;
-    padding-left: 0;
+    padding-inline-start: 0;
 
     // Level 0 TOC heading is put inside the <summary> tag
     // so let the <summary> tag take up more space
@@ -170,7 +170,7 @@ $sidebar-padding-right: 1rem;
 
     > .reference,
     .caption {
-      margin-right: calc(
+      margin-inline-end: calc(
         $toctree-toggle-width + $focus-ring-width
       ); // keep clear of the toggle icon
 
@@ -204,7 +204,7 @@ $sidebar-padding-right: 1rem;
           // last positioned element, in this case the li.has-children
           position: absolute;
           top: 0;
-          right: 0;
+          inset-inline-end: 0;
 
           // Give it dimensions
           width: $toctree-toggle-width;
@@ -236,7 +236,7 @@ $sidebar-padding-right: 1rem;
 
 /* Between-page links and captions */
 nav.bd-links {
-  margin-right: -$sidebar-padding-right; // align toctree toggle chevrons with right edge of sidebar and allow text to flow closer to the right edge
+  margin-inline-end: -$sidebar-padding-right; // align toctree toggle chevrons with right edge of sidebar and allow text to flow closer to the right edge
 
   @include media-breakpoint-up($breakpoint-sidebar-primary) {
     display: block;
@@ -248,7 +248,8 @@ nav.bd-links {
 
     // Reduce padding of nested `ul` items a bit
     ul {
-      padding: 0 0 0 1rem;
+      padding: 0;
+      padding-inline-start: 1rem;
     }
   }
 
@@ -259,7 +260,7 @@ nav.bd-links {
     @include link-sidebar;
 
     box-shadow: none;
-    margin-right: $focus-ring-width; // prevent the right side focus ring from disappearing under the sidebar right edge
+    margin-inline-end: $focus-ring-width; // prevent the right side focus ring from disappearing under the sidebar right edge
 
     code {
       color: inherit;
@@ -270,7 +271,7 @@ nav.bd-links {
         font: var(--fa-font-solid);
         content: var(--pst-icon-external-link);
         font-size: 0.75em;
-        margin-left: 0.3em;
+        margin-inline-start: 0.3em;
       }
     }
   }

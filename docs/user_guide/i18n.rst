@@ -13,6 +13,24 @@ There are two kinds of strings in this theme, with different steps to translate 
   sections in :doc:`the user guide <index>` for examples of these configurable strings).
   To translate these strings, see the :ref:`translating-configurable-strings` section in this page.
 
+.. _right-to-left:
+
+Right-to-left languages
+-----------------------
+
+For languages that are written from right to left, such as Arabic, Hebrew, and Persian, set the ``is_rtl`` option in ``conf.py``:
+
+.. code-block:: python
+
+   html_theme_options = {
+       "is_rtl": True,
+   }
+
+This adds ``dir="rtl"`` to the ``<html>`` element, so the browser lays out the page from right to left and the theme mirrors its layout (sidebars, admonitions, previous/next links).
+Code blocks, inline code, math, and API signatures stay left-to-right.
+The option defaults to ``False`` and is set separately from Sphinx's ``language`` setting.
+It uses the same name as the matching option in `Furo <https://pradyunsg.me/furo/>`__ and the `Python docs theme <https://github.com/python/python-docs-theme>`__.
+
 .. _translating-configurable-strings:
 
 Translating configurable strings

@@ -18,6 +18,7 @@ from . import (
     edit_this_page,
     logo,
     pygments,
+    rtl,
     short_link,
     toctree,
     translator,
@@ -327,6 +328,21 @@ def add_shorten_xform(app: Sphinx) -> None:
         app.add_post_transform(short_link.ShortenLinkTransform)
 
 
+def add_rtl_xform(app: Sphinx) -> None:
+    """Add the transform that keeps keyboard shortcuts in order on RTL pages."""
+    if not hasattr(app.builder, "theme"):
+        return
+    theme_options = utils.get_theme_options_dict(app)
+    theme_conf_options = app.builder.theme.get_options()
+    if str((theme_conf_options | theme_options).get("is_rtl")).lower() in (
+        "true",
+        "1",
+        "yes",
+        "on",
+    ):
+        app.add_post_transform(rtl.KbdGroupTransform)
+
+
 def setup(app: Sphinx) -> dict[str, str]:
     """Setup the Sphinx application."""
     here = Path(__file__).parent.resolve()
@@ -335,6 +351,7 @@ def setup(app: Sphinx) -> dict[str, str]:
 
     app.connect("builder-inited", add_shorten_xform)
     app.connect("builder-inited", dark_mode_images.setup_dark_mode_images)
+    app.connect("builder-inited", add_rtl_xform)
     app.connect("builder-inited", translator.setup_translators)
     app.connect("builder-inited", update_config)
     app.connect("html-page-context", _fix_canonical_url)

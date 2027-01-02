@@ -29,7 +29,7 @@
         // Give a bit more verticle spacing on wide screens
         @include media-breakpoint-up($breakpoint-sidebar-secondary) {
           padding-top: 1.5rem;
-          padding-left: 2rem;
+          padding-inline-start: 2rem;
         }
 
         // If the user clicks a TOC link or opens a URL that goes directly to a

@@ -12,7 +12,7 @@ div#searchbox {
 
     // A bit more margin on wide screens to mimic article behavior
     @include media-breakpoint-up($breakpoint-sidebar-secondary) {
-      margin-left: 2rem;
+      margin-inline-start: 2rem;
     }
 
     // Put outer shadow on this one so that we can darken the link w/ an inner shadow
@@ -38,7 +38,7 @@ div#searchbox {
         content: var(--pst-icon-search-minus);
         color: unset;
         font: var(--fa-font-solid);
-        margin-right: 0.5rem;
+        margin-inline-end: 0.5rem;
       }
     }
   }

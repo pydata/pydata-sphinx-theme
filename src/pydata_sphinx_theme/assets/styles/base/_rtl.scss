@@ -1,0 +1,86 @@
+/**
+ * Right-to-left (RTL) support, enabled with the `is_rtl` theme option.
+ *
+ * Most of the layout mirrors itself because the theme uses flexbox and
+ * logical properties (`margin-inline-start` and friends). The rules below
+ * handle what does not mirror on its own.
+ *
+ * Text shaping (joined Arabic letters, diacritics) is done by the browser.
+ * Keep it that way: don't add `letter-spacing`, padding, margins or borders
+ * on inline elements that can sit inside a word (search highlights, targets),
+ * because any of these breaks the joining between letters.
+ */
+html[dir="rtl"] {
+  // Code, math, keyboard keys and API signatures keep their own left-to-right
+  // direction inside right-to-left prose. `isolate` stops neighbouring
+  // punctuation and numbers from being reordered around them.
+  pre,
+  code,
+  kbd,
+  .kbd-group,
+  .search-button__kbd-shortcut,
+  samp,
+  .highlight,
+  div[class^="highlight-"],
+  div[class*=" highlight-"],
+  .sig,
+  .math,
+  .MathJax,
+  .math-wrapper {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  pre,
+  .highlight {
+    text-align: start;
+  }
+
+  // Arrows that point in the reading direction
+  .prev-next-area {
+    .fa-angle-left,
+    .fa-angle-right {
+      transform: scaleX(-1);
+    }
+  }
+
+  ul.bd-breadcrumbs li.breadcrumb-item:not(.breadcrumb-home)::before {
+    content: var(--pst-icon-angle-left);
+  }
+
+  #pst-collapse-sidebar-button .pst-icon {
+    transform: scaleX(-1);
+  }
+
+  .pst-squeeze #pst-collapse-sidebar-button .pst-icon {
+    transform: translateX(-0.25em) scaleX(-1) rotate(180deg);
+  }
+
+  // Bootstrap is compiled left-to-right, so mirror the parts the theme uses.
+  // Bootstrap's JavaScript already places Popper menus by `dir`; these rules
+  // cover menus that Bootstrap positions with CSS only.
+  .dropdown-menu {
+    text-align: right;
+  }
+
+  .dropdown > .dropdown-menu[data-bs-popper] {
+    right: 0;
+    left: auto;
+
+    &.dropdown-menu-end {
+      right: auto;
+      left: 0;
+    }
+  }
+
+  // The shortcut is left-to-right, so set its outer margin on the physical side.
+  .search-button__kbd-shortcut {
+    margin-inline-end: 0;
+    margin-left: 0.5rem;
+  }
+
+  .me-1 {
+    margin-right: 0 !important;
+    margin-left: 0.25rem !important;
+  }
+}
